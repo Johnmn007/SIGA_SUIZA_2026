@@ -69,11 +69,60 @@ async def id_ficha_propia(db: AsyncSession, i: Identity):
     ), {"c": correo})).scalar()
 
 
+# Roles que trabajan con TODAS las carreras (no se limitan a una).
+ROLES_TODAS_CARRERAS = {"admin", "director", "secretaria_academica", "admin_admision", "caja_tesoreria"}
+# Roles que trabajan solo con SU carrera (perfiles_personal.programa_estudio_id).
+ROLES_DE_CARRERA = {"secretaria_programa", "coordinador_programa"}
+
+
+def programa_obligado(i: Identity):
+    """Carrera a la que se limita el usuario, o None si puede ver todas.
+
+    La secretaria de programa y el coordinador solo trabajan con su carrera: antes la pantalla
+    filtraba, pero el servidor les entregaba los alumnos de todas las carreras.
+    """
+    if _tiene_rol(i, ROLES_TODAS_CARRERAS):
+        return None
+    if set(i.roles) & ROLES_DE_CARRERA and i.programa_id:
+        return i.programa_id
+    return None
+
+
+def filtrar_programa(i: Identity, programa_id):
+    """Programa que debe usar la consulta: el del usuario si está limitado a su carrera."""
+    obligado = programa_obligado(i)
+    return obligado if obligado is not None else programa_id
+
+
 async def acceso_estudiante(estudiante_id: int, i: Identity = Depends(identidad),
                             db: AsyncSession = Depends(get_db)) -> Identity:
-    """El personal ve a cualquier alumno; un estudiante solo su propia ficha."""
-    if es_personal(i):
+    """Quién puede ver la ficha / boletín de un alumno.
+
+    - Admin, dirección, secretaría académica, admisión y caja: cualquier alumno.
+    - Secretaria de programa y coordinador: alumnos de su carrera (o matriculados en ella).
+    - Docente: alumnos matriculados en las unidades de su carga lectiva.
+    - Estudiante: solo su propia ficha.
+    """
+    if _tiene_rol(i, ROLES_TODAS_CARRERAS):
         return i
+    if set(i.roles) & ROLES_DE_CARRERA and i.programa_id:
+        de_su_carrera = (await db.execute(text(
+            "SELECT 1 FROM estudiantes WHERE id = :e AND programa_id = :p "
+            "UNION SELECT 1 FROM matriculas WHERE estudiante_id = :e AND programa_id = :p LIMIT 1"
+        ), {"e": estudiante_id, "p": i.programa_id})).first()
+        if de_su_carrera:
+            return i
+    if "docente" in i.roles:
+        es_su_alumno = (await db.execute(text(
+            "SELECT 1 FROM matricula_detalles d JOIN matriculas m ON m.id = d.matricula_id "
+            "JOIN carga_lectiva c ON c.unidad_didactica_id = d.unidad_didactica_id "
+            "AND c.periodo_id = m.periodo_id AND c.docente_id = :u "
+            "WHERE m.estudiante_id = :e LIMIT 1"
+        ), {"e": estudiante_id, "u": i.user_id})).first()
+        if es_su_alumno:
+            return i
     if await id_ficha_propia(db, i) == estudiante_id:
         return i
+    if es_personal(i):
+        raise HTTPException(status_code=403, detail="Este alumno no pertenece a tu carrera ni a tus cursos.")
     raise HTTPException(status_code=403, detail="Solo puedes ver tu propia información.")

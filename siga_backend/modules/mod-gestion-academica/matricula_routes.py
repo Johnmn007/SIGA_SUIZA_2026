@@ -20,7 +20,7 @@ from typing import Dict, List, Optional
 
 import pandas as pd
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
-from seguridad import acceso_estudiante, solo_padron, solo_personal
+from seguridad import acceso_estudiante, filtrar_programa, identidad, solo_padron, solo_personal
 from pydantic import BaseModel
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -633,12 +633,14 @@ async def tipos_alumnos(
     programa_id: Optional[int] = None,
     tipo: Optional[str] = None,
     db: AsyncSession = Depends(get_db),
+    i=Depends(identidad),
 ):
     """Clasifica a los alumnos por tipo (Sección 2 del diagrama).
 
     Devuelve el resumen por tipo y el listado con el detalle del historial.
     ``tipo`` permite filtrar por ``Ingresante`` / ``Invicto`` / ``Jalado`` / ``Historico``.
     """
+    programa_id = filtrar_programa(i, programa_id)  # secretaria/coordinador: solo su carrera
     stmt = select(Estudiante)
     if programa_id:
         stmt = stmt.where(Estudiante.programa_id == programa_id)
@@ -855,11 +857,13 @@ async def listar_boletas(
     q: Optional[str] = None,
     solo_emitidas: bool = False,
     db: AsyncSession = Depends(get_db),
+    i=Depends(identidad),
 ):
     """Lista las matrículas vigentes y su estado de boleta (Sección 6).
 
     ``solo_emitidas=true`` devuelve únicamente las boletas ya emitidas.
     """
+    programa_id = filtrar_programa(i, programa_id)  # secretaria/coordinador: solo su carrera
     stmt = (
         select(Matricula, Estudiante)
         .join(Estudiante, Estudiante.id == Matricula.estudiante_id)
@@ -1007,8 +1011,10 @@ async def resultado_final(
     q: Optional[str] = None,
     solo_pendientes: bool = False,
     db: AsyncSession = Depends(get_db),
+    i=Depends(identidad),
 ):
     """Lista las matrículas y su estado de consolidación (resultado final)."""
+    programa_id = filtrar_programa(i, programa_id)  # secretaria/coordinador: solo su carrera
     stmt = (
         select(Matricula, Estudiante)
         .join(Estudiante, Estudiante.id == Matricula.estudiante_id)
