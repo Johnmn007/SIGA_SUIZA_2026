@@ -43,6 +43,7 @@ import { ReceiptModal } from './ReceiptModal';
 import { AnnualStatementModal } from './AnnualStatementModal';
 import { TupaCatalogManager } from './TupaCatalogManager';
 import { exportLibroDiarioXlsx } from './lib/libroDiarioExport';
+import { imprimirActaArqueo } from './lib/actaArqueo';
 import { getReceiptVerificationCode } from './lib/paymentUtils';
 import { tesoreriaApi, migrateLocalDataOnce } from './lib/tesoreriaApi';
 import { StudentPaymentsModal } from './StudentPaymentsModal';
@@ -1138,7 +1139,11 @@ export function FinancesDashboard() {
                 Descargar Libro Diario (Excel)
               </button>
               <button
-                onClick={() => toast.success(`Arqueo conforme registrado con éxito. Total recaudado: S/ ${arqueoPorMetodo.total.toFixed(2)}. Comprobantes emitidos: ${transactions.length}`)}
+                onClick={() => {
+                  // Genera el acta real del turno (cobros de hoy) para imprimir o guardar en PDF.
+                  const r = imprimirActaArqueo({ transactions, responsable: user?.full_name, correo: user?.email });
+                  toast.success(`Acta de arqueo generada: ${r.cobros} comprobante(s) hoy, total S/ ${r.total.toFixed(2)}.`);
+                }}
                 className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/25 transition cursor-pointer"
               >
                 Cierre de Turno y Arqueo Conforme

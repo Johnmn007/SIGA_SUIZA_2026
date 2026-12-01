@@ -50,12 +50,19 @@ export function DocentePlanning() {
   useEffect(() => {
     const fetchInitial = async () => {
       try {
-        const [progRes, perRes, loadRes] = await Promise.all([
+        let [progRes, perRes, loadRes] = await Promise.all([
           apiClient.request('/api/mod-programas-estudio/programas').catch(() => []),
           apiClient.request('/api/mod-programas-estudio/periodos').catch(() => []),
           user?.id ? apiClient.request(`/api/mod-programas-estudio/docentes/${user.id}/carga-lectiva`).catch(() => []) : Promise.resolve([])
         ]);
-        setPrograms(progRes || []);
+        // El docente solo ve las carreras donde tiene carga lectiva (o la suya); antes salían todas.
+        const rolesSesion = (user?.roles || []).map(r => (typeof r === 'string' ? r : r?.name || r?.nombre));
+        const esAdmin = !!user?.is_superuser || rolesSesion.some(r => ['superadmin', 'admin'].includes(r));
+        const progsCarga = new Set((loadRes || []).map(c => Number(c.programa_id)));
+        if (user?.programa_id) progsCarga.add(Number(user.programa_id));
+        const visibles = esAdmin ? (progRes || []) : (progRes || []).filter(p => progsCarga.has(Number(p.id)));
+        progRes = visibles;
+        setPrograms(visibles);
         setPeriods(perRes || []);
         setCargaLectiva(loadRes || []);
 

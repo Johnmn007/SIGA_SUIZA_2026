@@ -8,6 +8,38 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 import bcrypt
 from database import get_db, OutboxEvent
 from models import Usuario, Rol, Permiso, PerfilPersonal
+import os
+import sys
+
+# shared/ está en siga_backend/ (dos niveles arriba): igual que en mod-gestion-academica/seguridad.py
+_RAIZ_BACKEND = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+if _RAIZ_BACKEND not in sys.path:
+    sys.path.insert(0, _RAIZ_BACKEND)
+from shared.identity import Identity, get_identity, es_superadmin  # noqa: E402
+
+
+# --- Permisos por rol ---
+# El gateway solo comprueba que el rol tenga permiso sobre el módulo. Con eso, la secretaria
+# académica podía crear, modificar y borrar usuarios y roles (incluso crear un superadmin).
+ROLES_ADMIN_USUARIOS = {"admin"}
+# Ver la lista del personal: el coordinador la necesita para los nombres de sus docentes.
+ROLES_VER_PERSONAL = {"admin", "director", "coordinador_programa"}
+
+
+async def _identidad(request: Request, db: AsyncSession = Depends(get_db)) -> Identity:
+    return await get_identity(request, db)
+
+
+async def solo_admin_usuarios(i: Identity = Depends(_identidad)) -> Identity:
+    if not (es_superadmin(i) or set(i.roles) & ROLES_ADMIN_USUARIOS):
+        raise HTTPException(status_code=403, detail="Solo el administrador puede crear, modificar o eliminar usuarios.")
+    return i
+
+
+async def puede_ver_personal(i: Identity = Depends(_identidad)) -> Identity:
+    if not (es_superadmin(i) or set(i.roles) & ROLES_VER_PERSONAL):
+        raise HTTPException(status_code=403, detail="No tienes permiso para ver la lista de usuarios.")
+    return i
 
 
 def _hash_password(password: str) -> str:
@@ -101,7 +133,7 @@ async def health_check():
 
 
 # --- CRUD Roles ---
-@router.post("/roles", response_model=RolResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/roles", response_model=RolResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(solo_admin_usuarios)])
 async def crear_rol(rol: RolCreate, request: Request, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Rol).where(Rol.name == rol.name))
     if result.scalar_one_or_none():
@@ -121,14 +153,14 @@ async def crear_rol(rol: RolCreate, request: Request, db: AsyncSession = Depends
     await db.refresh(db_rol)
     return db_rol
 
-@router.get("/roles", response_model=List[RolResponse])
+@router.get("/roles", response_model=List[RolResponse], dependencies=[Depends(puede_ver_personal)])
 async def obtener_roles(db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Rol).order_by(Rol.name))
     return result.scalars().all()
 
 
 # --- CRUD Usuarios ---
-@router.post("/usuarios", response_model=UsuarioResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/usuarios", response_model=UsuarioResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(solo_admin_usuarios)])
 async def crear_usuario(usuario: UsuarioCreate, request: Request, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Usuario).where(Usuario.email == usuario.email))
     if result.scalar_one_or_none():
@@ -166,14 +198,14 @@ async def crear_usuario(usuario: UsuarioCreate, request: Request, db: AsyncSessi
     )
     return result.scalar_one()
 
-@router.get("/usuarios", response_model=List[UsuarioResponse])
+@router.get("/usuarios", response_model=List[UsuarioResponse], dependencies=[Depends(puede_ver_personal)])
 async def obtener_usuarios(db: AsyncSession = Depends(get_db)):
     result = await db.execute(
         select(Usuario).options(selectinload(Usuario.roles)).order_by(Usuario.created_at.desc())
     )
     return result.scalars().all()
 
-@router.get("/usuarios/{usuario_id}", response_model=UsuarioResponse)
+@router.get("/usuarios/{usuario_id}", response_model=UsuarioResponse, dependencies=[Depends(puede_ver_personal)])
 async def obtener_usuario(usuario_id: int, db: AsyncSession = Depends(get_db)):
     result = await db.execute(
         select(Usuario).options(selectinload(Usuario.roles)).where(Usuario.id == usuario_id)
@@ -183,7 +215,7 @@ async def obtener_usuario(usuario_id: int, db: AsyncSession = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
     return user
 
-@router.put("/usuarios/{usuario_id}", response_model=UsuarioResponse)
+@router.put("/usuarios/{usuario_id}", response_model=UsuarioResponse, dependencies=[Depends(solo_admin_usuarios)])
 async def actualizar_usuario(usuario_id: int, usuario: UsuarioUpdate, request: Request, db: AsyncSession = Depends(get_db)):
     result = await db.execute(
         select(Usuario).options(selectinload(Usuario.roles)).where(Usuario.id == usuario_id)
@@ -219,7 +251,7 @@ async def actualizar_usuario(usuario_id: int, usuario: UsuarioUpdate, request: R
     await db.refresh(db_user)
     return db_user
 
-@router.delete("/usuarios/{usuario_id}")
+@router.delete("/usuarios/{usuario_id}", dependencies=[Depends(solo_admin_usuarios)])
 async def eliminar_usuario(usuario_id: int, request: Request, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Usuario).where(Usuario.id == usuario_id))
     db_user = result.scalar_one_or_none()
@@ -240,7 +272,7 @@ async def eliminar_usuario(usuario_id: int, request: Request, db: AsyncSession =
 
 
 # --- CRUD Personal Institucional ---
-@router.post("/personal", response_model=PersonalResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/personal", response_model=PersonalResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(solo_admin_usuarios)])
 async def registrar_personal(personal: PersonalCreate, request: Request, db: AsyncSession = Depends(get_db)):
     # Validar email
     result = await db.execute(select(Usuario).where(Usuario.email == personal.email))
@@ -309,7 +341,7 @@ async def registrar_personal(personal: PersonalCreate, request: Request, db: Asy
     return {"usuario": final_user, "perfil": db_perfil}
 
 
-@router.put("/personal/{perfil_id}", response_model=PersonalResponse)
+@router.put("/personal/{perfil_id}", response_model=PersonalResponse, dependencies=[Depends(solo_admin_usuarios)])
 async def actualizar_personal(perfil_id: int, personal: PersonalUpdate, request: Request, db: AsyncSession = Depends(get_db)):
     result = await db.execute(
         select(PerfilPersonal).options(selectinload(PerfilPersonal.usuario)).where(PerfilPersonal.id == perfil_id)
@@ -372,7 +404,7 @@ async def actualizar_personal(perfil_id: int, personal: PersonalUpdate, request:
     return {"usuario": final_user, "perfil": db_perfil}
 
 
-@router.get("/personal", response_model=List[PersonalResponse])
+@router.get("/personal", response_model=List[PersonalResponse], dependencies=[Depends(puede_ver_personal)])
 async def obtener_personal(db: AsyncSession = Depends(get_db)):
     result = await db.execute(
         select(PerfilPersonal).options(selectinload(PerfilPersonal.usuario).selectinload(Usuario.roles))
