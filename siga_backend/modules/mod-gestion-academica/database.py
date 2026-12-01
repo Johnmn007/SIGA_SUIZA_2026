@@ -79,7 +79,10 @@ async def ensure_schema():
     ]
     async with engine.begin() as conn:
         for sentencia in sentencias:
-            await conn.execute(text(sentencia))
+            try:
+                await conn.execute(text(sentencia))
+            except Exception as exc:
+                print(f"  • ensure_schema check skipped: {exc}")
     print("Esquema de matrícula verificado/actualizado")
 
 
@@ -93,3 +96,4 @@ async def init_db():
         except Exception as exc:
             print(f"  • foto_url (TEXT) check skipped: {exc}")
     print("Tablas creadas/verificadas")
+    await ensure_schema()

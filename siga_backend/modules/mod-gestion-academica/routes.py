@@ -117,8 +117,13 @@ async def ingesta_admitidos(request: Request, data: IngestaMasivaRequest, db: As
     Crea los expedientes de estudiantes y dispara eventos para integrarlos al ecosistema (crear usuarios, matricular, etc).
     """
     estudiantes_creados = 0
+    dnis_procesados = set()
     
     for admitido in data.admitidos:
+        if not admitido.dni or admitido.dni in dnis_procesados:
+            continue
+        dnis_procesados.add(admitido.dni)
+
         # 1. Capa Anticorrupción: Validar si ya existe
         existing = await db.execute(select(Estudiante).where(Estudiante.dni == admitido.dni))
         if existing.scalar_one_or_none():
@@ -128,6 +133,13 @@ async def ingesta_admitidos(request: Request, data: IngestaMasivaRequest, db: As
         year = datetime.now().year
         codigo = f"{year}-{admitido.dni}"
         
+        # Validar si el código ya existe por algún motivo
+        codigo_ocupado = (await db.execute(
+            select(Estudiante.id).where(Estudiante.codigo_estudiante == codigo)
+        )).scalars().first()
+        if codigo_ocupado:
+            codigo = (await obtener_siguiente_codigo(db))["codigo_estudiante"]
+
         # 2. Crear Estudiante
         db_estudiante = Estudiante(
             codigo_estudiante=codigo,
