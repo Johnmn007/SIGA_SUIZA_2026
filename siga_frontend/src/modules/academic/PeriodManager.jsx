@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { apiClient } from '../../core/api/client';
 import { useToast } from '../../core/ui/ToastContext';
 import { useConfirm } from '../../core/ui/ConfirmModal';
@@ -16,7 +16,7 @@ const PERIODO_VACIO = {
 const soloFecha = (v) => (v ? String(v).slice(0, 10) : '');
 const formatoFecha = (v) => (v ? soloFecha(v).split('-').reverse().join('/') : '—');
 
-export function PeriodManager({ onClose, onUpdate }) {
+export function PeriodManager({ onClose, onUpdate, initialPeriod = null }) {
   const toast = useToast();
   const confirmar = useConfirm();
   const [eliminandoId, setEliminandoId] = useState(null);
@@ -24,18 +24,25 @@ export function PeriodManager({ onClose, onUpdate }) {
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [newPeriod, setNewPeriod] = useState(PERIODO_VACIO);
-  // Periodo cuyas fechas se están corrigiendo (null = creando uno nuevo).
+  // Periodo que se está editando (null = creando uno nuevo).
   const [editando, setEditando] = useState(null);
+  const formPanelRef = useRef(null);
+  const codigoInputRef = useRef(null);
 
   const empezarEdicion = (period) => {
+    if (!period) return;
     setEditando(period);
     setNewPeriod({
-      codigo: period.codigo,
+      codigo: period.codigo || '',
       fecha_inicio: soloFecha(period.fecha_inicio),
       fecha_fin: soloFecha(period.fecha_fin),
       fecha_fin_matricula_regular: soloFecha(period.fecha_fin_matricula_regular),
       fecha_fin_matricula_extemporanea: soloFecha(period.fecha_fin_matricula_extemporanea),
-      estado: period.estado,
+      estado: period.estado || 'planificacion',
+    });
+    requestAnimationFrame(() => {
+      formPanelRef.current?.scrollTo?.({ top: 0, behavior: 'smooth' });
+      codigoInputRef.current?.focus();
     });
   };
   const cancelarEdicion = () => { setEditando(null); setNewPeriod(PERIODO_VACIO); };
@@ -79,9 +86,20 @@ export function PeriodManager({ onClose, onUpdate }) {
     fetchPeriods();
   }, []);
 
+  useEffect(() => {
+    if (initialPeriod) {
+      empezarEdicion(initialPeriod);
+    }
+  }, [initialPeriod]);
+
   const handleCreate = async (e) => {
     e.preventDefault();
     const p = newPeriod;
+    const codigoLimpio = (p.codigo || '').trim().toUpperCase();
+    if (!codigoLimpio) {
+      toast.error('Ingresa el código del periodo (ej. 2026-I).');
+      return;
+    }
     if (p.fecha_fin < p.fecha_inicio) {
       toast.error('La fecha de fin no puede ser anterior a la de inicio.');
       return;
@@ -94,15 +112,20 @@ export function PeriodManager({ onClose, onUpdate }) {
     try {
       if (editando) {
         await apiClient.callModule('mod-programas-estudio', `periodos/${editando.id}`, 'PUT', {
+          codigo: codigoLimpio,
           fecha_inicio: p.fecha_inicio,
           fecha_fin: p.fecha_fin,
           fecha_fin_matricula_regular: p.fecha_fin_matricula_regular || null,
           fecha_fin_matricula_extemporanea: p.fecha_fin_matricula_extemporanea || null,
+          estado: p.estado,
         });
-        toast.success(`Fechas del periodo ${editando.codigo} actualizadas`);
+        toast.success(`Periodo ${codigoLimpio} actualizado`);
         setEditando(null);
       } else {
-        await apiClient.callModule('mod-programas-estudio', 'periodos', 'POST', p);
+        await apiClient.callModule('mod-programas-estudio', 'periodos', 'POST', {
+          ...p,
+          codigo: codigoLimpio,
+        });
         toast.success('Periodo académico creado exitosamente');
       }
       setNewPeriod(PERIODO_VACIO);
@@ -189,13 +212,18 @@ export function PeriodManager({ onClose, onUpdate }) {
         
         <div className="flex flex-col md:flex-row flex-grow overflow-hidden">
           {/* Formulario Lateral */}
-          <div className="w-full md:w-5/12 p-6 bg-slate-50/60 border-r border-slate-100 overflow-y-auto">
+          <div
+            ref={formPanelRef}
+            className={`w-full md:w-5/12 p-6 border-r border-slate-100 overflow-y-auto transition-colors ${
+              editando ? 'bg-blue-50/50 ring-2 ring-inset ring-primary/20' : 'bg-slate-50/60'
+            }`}
+          >
             <div className="flex items-center justify-between gap-1.5 mb-4">
               <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                {editando ? `Editar fechas de ${editando.codigo}` : 'Crear Periodo'}
+                {editando ? `Editar periodo ${editando.codigo}` : 'Crear Periodo'}
               </span>
               {editando && (
-                <button type="button" onClick={cancelarEdicion} className="text-[11px] font-semibold text-primary hover:underline">
+                <button type="button" onClick={cancelarEdicion} className="text-[11px] font-semibold text-primary hover:underline cursor-pointer">
                   Cancelar edición
                 </button>
               )}
@@ -203,14 +231,14 @@ export function PeriodManager({ onClose, onUpdate }) {
 
             <form onSubmit={handleCreate} className="space-y-3.5">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">Código del Periodo</label>
+                <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">Código / Nombre del Periodo</label>
                 <input 
+                  ref={codigoInputRef}
                   type="text" 
                   className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-mono uppercase" 
                   value={newPeriod.codigo}
                   onChange={e => setNewPeriod({...newPeriod, codigo: e.target.value})}
                   required
-                  disabled={Boolean(editando)}
                   placeholder="Ej. 2026-I"
                 />
               </div>
@@ -245,7 +273,7 @@ export function PeriodManager({ onClose, onUpdate }) {
                   className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" 
                   value={newPeriod.fecha_fin_matricula_regular} 
                   onChange={e => setNewPeriod({...newPeriod, fecha_fin_matricula_regular: e.target.value})}
-                  required 
+                  required={!editando}
                 />
               </div>
 
@@ -256,13 +284,14 @@ export function PeriodManager({ onClose, onUpdate }) {
                   className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" 
                   value={newPeriod.fecha_fin_matricula_extemporanea} 
                   onChange={e => setNewPeriod({...newPeriod, fecha_fin_matricula_extemporanea: e.target.value})}
-                  required 
+                  required={!editando}
                 />
               </div>
 
-              {!editando && (
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">Estado Inicial</label>
+                <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                  {editando ? 'Estado' : 'Estado Inicial'}
+                </label>
                 <select 
                   className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" 
                   value={newPeriod.estado} 
@@ -271,9 +300,9 @@ export function PeriodManager({ onClose, onUpdate }) {
                   <option value="planificacion">Planificación</option>
                   <option value="matricula_abierta">Matrícula Abierta</option>
                   <option value="en_curso">En Curso</option>
+                  {editando && <option value="historico">Histórico</option>}
                 </select>
               </div>
-              )}
 
               <button
                 type="submit" 
@@ -285,7 +314,7 @@ export function PeriodManager({ onClose, onUpdate }) {
                 ) : (
                   <>
                     {editando ? <Pencil size={15} /> : <Plus size={15} />}
-                    <span>{editando ? 'Guardar fechas' : 'Registrar Periodo'}</span>
+                    <span>{editando ? 'Guardar cambios' : 'Registrar Periodo'}</span>
                   </>
                 )}
               </button>
@@ -323,7 +352,11 @@ export function PeriodManager({ onClose, onUpdate }) {
                 {periods.map(period => (
                   <div 
                     key={period.id} 
-                    className="p-3.5 rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-sm transition-all bg-white"
+                    className={`p-3.5 rounded-xl border transition-all ${
+                      editando?.id === period.id
+                        ? 'border-primary ring-1 ring-primary/30 bg-blue-50/20 shadow-sm'
+                        : 'border-slate-200/80 hover:border-slate-300 hover:shadow-sm bg-white'
+                    }`}
                   >
                     <div className="flex justify-between items-start gap-2">
                       <div className="flex items-center gap-3">
@@ -345,15 +378,15 @@ export function PeriodManager({ onClose, onUpdate }) {
                           <button
                             type="button"
                             onClick={() => empezarEdicion(period)}
-                            className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+                            className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
                           >
-                            <Pencil size={11} /> Editar fechas
+                            <Pencil size={11} /> Editar periodo
                           </button>
                           <button
                             type="button"
                             onClick={() => eliminarPeriodo(period)}
                             disabled={eliminandoId === period.id}
-                            className="mt-1.5 ml-3 inline-flex items-center gap-1 text-[11px] font-semibold text-red-600 hover:underline disabled:opacity-50"
+                            className="mt-1.5 ml-3 inline-flex items-center gap-1 text-[11px] font-semibold text-red-600 hover:underline cursor-pointer disabled:opacity-50"
                           >
                             <Trash2 size={11} /> {eliminandoId === period.id ? 'Eliminando…' : 'Eliminar periodo'}
                           </button>

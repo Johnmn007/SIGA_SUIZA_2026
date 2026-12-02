@@ -131,20 +131,24 @@ async def crear_periodo(periodo: PeriodoCreate, request: Request, db: AsyncSessi
     return db_periodo
 
 class PeriodoFechasUpdate(BaseModel):
+    codigo: Optional[str] = None
     fecha_inicio: datetime
     fecha_fin: datetime
     fecha_fin_matricula_regular: Optional[datetime] = None
     fecha_fin_matricula_extemporanea: Optional[datetime] = None
+    estado: Optional[str] = None
 
 
 ROLES_CALENDARIO = {"admin", "secretaria_academica", "director"}
+ESTADOS_PERIODO_VALIDOS = {
+    "planificacion", "matricula_abierta", "en_curso", "activo", "historico", "cerrado"
+}
 
 
 @router.put("/periodos/{periodo_id}", response_model=PeriodoResponse)
 async def actualizar_fechas_periodo(periodo_id: int, fechas: PeriodoFechasUpdate, request: Request,
                                     db: AsyncSession = Depends(get_db)):
-    """Corrige las fechas de un periodo existente (antes solo se podía crear o cambiar su estado,
-    así que una fecha de matrícula vencida no tenía arreglo)."""
+    """Actualiza código/nombre, estado y fechas de un periodo académico existente."""
     ident = await get_identity(request, db)
     if not (es_superadmin(ident) or set(ident.roles) & ROLES_CALENDARIO):
         raise HTTPException(status_code=403, detail="No tiene permisos para modificar el calendario académico.")
@@ -153,7 +157,32 @@ async def actualizar_fechas_periodo(periodo_id: int, fechas: PeriodoFechasUpdate
     if not db_periodo:
         raise HTTPException(status_code=404, detail="Periodo no encontrado")
 
-    data = {k: (v.replace(tzinfo=None) if v is not None and v.tzinfo else v) for k, v in fechas.model_dump().items()}
+    raw = fechas.model_dump()
+    nuevo_codigo = raw.pop("codigo", None)
+    nuevo_estado = raw.pop("estado", None)
+
+    if nuevo_codigo is not None:
+        codigo_limpio = str(nuevo_codigo).strip().upper()
+        if not codigo_limpio:
+            raise HTTPException(status_code=400, detail="El código del periodo no puede estar vacío.")
+        if codigo_limpio != (db_periodo.codigo or "").strip().upper():
+            duplicado = (await db.execute(
+                select(PeriodoAcademico.id).where(
+                    PeriodoAcademico.id != periodo_id,
+                    func.upper(func.trim(PeriodoAcademico.codigo)) == codigo_limpio,
+                )
+            )).scalar_one_or_none()
+            if duplicado is not None:
+                raise HTTPException(status_code=400, detail=f"Ya existe otro periodo académico con el código '{codigo_limpio}'.")
+            db_periodo.codigo = codigo_limpio
+
+    if nuevo_estado is not None:
+        estado_limpio = str(nuevo_estado).strip().lower()
+        if estado_limpio not in ESTADOS_PERIODO_VALIDOS:
+            raise HTTPException(status_code=400, detail=f"Estado de periodo inválido: '{nuevo_estado}'.")
+        db_periodo.estado = estado_limpio
+
+    data = {k: (v.replace(tzinfo=None) if v is not None and v.tzinfo else v) for k, v in raw.items()}
     if data["fecha_fin"] < data["fecha_inicio"]:
         raise HTTPException(status_code=400, detail="La fecha de fin no puede ser anterior a la de inicio.")
     regular, extemporanea = data["fecha_fin_matricula_regular"], data["fecha_fin_matricula_extemporanea"]
@@ -163,7 +192,7 @@ async def actualizar_fechas_periodo(periodo_id: int, fechas: PeriodoFechasUpdate
     for k, v in data.items():
         setattr(db_periodo, k, v)
     db.add(OutboxEvent(event_type="periodo.fechas_actualizadas", payload={
-        "id": db_periodo.id, "codigo": db_periodo.codigo,
+        "id": db_periodo.id, "codigo": db_periodo.codigo, "estado": db_periodo.estado,
         "metadata": {"request_id": request.headers.get("X-Request-ID", "unknown")},
     }))
     await db.commit()

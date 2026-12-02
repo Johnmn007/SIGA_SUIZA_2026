@@ -70,6 +70,7 @@ export function AcademicDashboard() {
   const [showImportModal, setShowImportModal] = useState(false);
   const [importError, setImportError] = useState('');
   const [showPeriodManager, setShowPeriodManager] = useState(false);
+  const [editingPeriod, setEditingPeriod] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [createError, setCreateError] = useState('');
   const [editingProgram, setEditingProgram] = useState(null);
@@ -734,9 +735,9 @@ export function AcademicDashboard() {
                   return (
                     <div 
                       key={period.id} 
-                      className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/60 flex justify-between items-center transition-all hover:bg-slate-50 hover:border-slate-300/80"
+                      className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/60 flex justify-between items-center gap-2 transition-all hover:bg-slate-50 hover:border-slate-300/80"
                     >
-                      <div>
+                      <div className="min-w-0">
                         <span className="font-bold text-xs text-slate-800 tracking-tight block">
                           {period.codigo}
                         </span>
@@ -745,14 +746,25 @@ export function AcademicDashboard() {
                         </span>
                       </div>
                       
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                        isActivo
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
-                          : 'bg-slate-100 text-slate-600 border border-slate-200'
-                      }`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${isActivo ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}></span>
-                        {period.estado || 'Activo'}
-                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          isActivo
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
+                            : 'bg-slate-100 text-slate-600 border border-slate-200'
+                        }`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${isActivo ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}></span>
+                          {period.estado || 'Activo'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => { setEditingPeriod(period); setShowPeriodManager(true); }}
+                          title={`Editar periodo ${period.codigo}`}
+                          aria-label={`Editar periodo ${period.codigo}`}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-white border border-transparent hover:border-slate-200 transition-colors cursor-pointer"
+                        >
+                          <Edit3 size={12} />
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
@@ -761,7 +773,7 @@ export function AcademicDashboard() {
 
             <button 
               className="w-full mt-4 py-2 px-3 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200/90 shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-              onClick={() => setShowPeriodManager(true)}
+              onClick={() => { setEditingPeriod(null); setShowPeriodManager(true); }}
             >
               <span>Gestionar Calendario</span>
               <ArrowRight size={13} className="text-slate-400" />
@@ -1844,7 +1856,8 @@ export function AcademicDashboard() {
       {/* ================= MODAL: GESTIÓN DE PERIODOS (PRESERVADO) ================= */}
       {showPeriodManager && (
         <PeriodManager 
-          onClose={() => setShowPeriodManager(false)} 
+          initialPeriod={editingPeriod}
+          onClose={() => { setShowPeriodManager(false); setEditingPeriod(null); }} 
           onUpdate={fetchData} 
         />
       )}
