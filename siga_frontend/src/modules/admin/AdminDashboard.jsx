@@ -327,22 +327,22 @@ export function AdminDashboard({ onNavigate }) {
       </div>
 
       {/* Modern Tabs */}
-      <div className="mb-8 overflow-x-auto">
-        <div className="flex space-x-2 p-1 bg-slate-200/50 rounded-xl inline-flex min-w-max">
+      <div className="mb-8">
+        <div className="flex flex-wrap gap-1.5 p-1.5 bg-slate-200/50 rounded-xl">
           {tabs.map(tab => {
             const isActive = activeTab === tab.key;
             const TabIcon = tab.Icon;
             return (
               <button
                 key={tab.key}
-                className={`flex items-center px-5 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ease-in-out outline-none ${
+                className={`flex items-center px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer transition-all duration-200 ease-in-out outline-none ${
                   isActive 
                     ? 'bg-white text-primary shadow-sm ring-1 ring-black/5' 
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
                 }`}
                 onClick={() => setActiveTab(tab.key)}
               >
-                <TabIcon className={`w-5 h-5 mr-2 ${isActive ? 'text-primary' : 'text-slate-400'}`} />
+                <TabIcon className={`w-4 h-4 mr-2 shrink-0 ${isActive ? 'text-primary' : 'text-slate-400'}`} />
                 {tab.label}
               </button>
             );

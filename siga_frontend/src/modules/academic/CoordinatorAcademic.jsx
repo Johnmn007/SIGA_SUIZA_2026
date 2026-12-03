@@ -514,7 +514,7 @@ export function CoordinatorAcademic() {
           </div>
 
           {/* Tabs */}
-          <div className="flex space-x-2 border-b border-slate-200 mb-6 overflow-x-auto pb-1">
+          <div className="flex flex-wrap gap-2 border-b border-slate-200 mb-6 pb-1">
             <button
               className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap flex items-center gap-2 ${activeTab === 'carga' ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'}`}
               onClick={() => setActiveTab('carga')}
