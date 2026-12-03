@@ -42,11 +42,15 @@ export function CoordinatorActas({ programId, periodId }) {
     try {
       const res = await apiClient.request(`/api/mod-evaluacion/actas/periodo/${periodId}/programa/${programId}`);
       if (res) {
+        // El backend envía unidades_sin_carga / unidades_sin_programa como listas de
+        // unidades; la vista muestra cuántas son. Renderizar la lista directamente
+        // hace que React falle (error #31) y deja la página en blanco.
+        const contar = (valor) => (Array.isArray(valor) ? valor.length : Number(valor) || 0);
         setData({
           cargas: Array.isArray(res.cargas) ? res.cargas : [],
-          unidades_sin_carga: res.unidades_sin_carga || 0,
-          unidades_sin_programa: res.unidades_sin_programa || 0,
-          total_matriculas_pendientes: res.total_matriculas_pendientes || 0
+          unidades_sin_carga: contar(res.unidades_sin_carga),
+          unidades_sin_programa: contar(res.unidades_sin_programa),
+          total_matriculas_pendientes: Number(res.total_matriculas_pendientes) || 0
         });
       }
     } catch (err) {
@@ -252,7 +256,7 @@ export function CoordinatorActas({ programId, periodId }) {
             <span className="text-[11px] font-semibold uppercase tracking-wider">Sin Docente</span>
             <ShieldAlert size={16} className="text-rose-500" />
           </div>
-          <p className="text-2xl font-bold text-rose-700">{data.unidades_sin_carga}</p>
+          <p className="text-2xl font-bold text-rose-700" data-testid="metrica-sin-docente">{data.unidades_sin_carga}</p>
           <span className="text-[11px] text-rose-600/80">Unidades huérfanas</span>
         </div>
       </div>

@@ -14,6 +14,7 @@ vi.mock('../core/auth/useAuth', () => ({
 
 // Mock de apiClient
 vi.mock('../core/api/client', () => ({
+  API_BASE: '',
   apiClient: {
     request: vi.fn()
   }
@@ -79,8 +80,12 @@ describe('Auditoría Frontend - Coordinación de Programa (Control de Actas)', (
               editable: false
             }
           ],
-          unidades_sin_carga: 1,
-          unidades_sin_programa: 0,
+          // Forma real que devuelve mod-evaluacion: listas de unidades, no números
+          unidades_sin_carga: [
+            { unidad_didactica_id: 7, unidad: 'Fundamentos de Programación', total_matriculas: 12, con_nota_final: 0, faltantes: 12, matriculas_pendientes: 0 }
+          ],
+          unidades_sin_programa: [],
+          unidades_solo_pendientes: [],
           total_matriculas_pendientes: 0
         });
       }
@@ -107,6 +112,9 @@ describe('Auditoría Frontend - Coordinación de Programa (Control de Actas)', (
     // Verificar insignias de estado
     expect(screen.getByTestId('estado-abierta-10')).toBeInTheDocument();
     expect(screen.getByTestId('estado-cerrada-20')).toBeInTheDocument();
+
+    // Las unidades sin docente llegan como lista: se muestra el conteo sin romper la vista
+    expect(screen.getByTestId('metrica-sin-docente')).toHaveTextContent('1');
   });
 
   it('2. Permite fijar fecha límite masiva enviando POST al backend', async () => {
