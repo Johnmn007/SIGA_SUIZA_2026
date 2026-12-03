@@ -24,11 +24,16 @@ is_published = False
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    try:
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all, checkfirst=True)
-    except Exception as e:
-        print(f"init_db: tablas ya existen o error menor: {e}")
+    # Reintentos: otros módulos crean outbox_events a la vez (unique violation)
+    import asyncio
+    for intento in range(1, 7):
+        try:
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all, checkfirst=True)
+            break
+        except Exception as e:
+            print(f"init_db intento {intento}/6: {e}")
+            await asyncio.sleep(3)
     yield
 
 app = FastAPI(title="Módulo de Admisión", lifespan=lifespan)

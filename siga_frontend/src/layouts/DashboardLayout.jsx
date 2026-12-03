@@ -332,6 +332,14 @@ export function DashboardLayout({ children, currentView, onNavigate }) {
                     label="Trámites y Casuísticas"
                   />
                 )}
+                {userRoles.includes('estudiante') && (
+                  <NavItem
+                    active={currentView === 'notas_ciclo'}
+                    onClick={() => onNavigate('notas_ciclo')}
+                    icon={ClipboardList}
+                    label="Mis Cursos"
+                  />
+                )}
                 {['superadmin', 'admin', 'estudiante'].some(r => userRoles.includes(r)) && (
                   <NavItem
                     active={currentView === 'report_card'}

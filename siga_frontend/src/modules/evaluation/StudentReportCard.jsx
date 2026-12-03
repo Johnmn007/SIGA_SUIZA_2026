@@ -1197,18 +1197,18 @@ export function StudentReportCard() {
         )}
       </section>
 
-      {/* OBSERVACIONES (solo si existen) */}
-      {observaciones && (
-        <div className={`mb-5 boletin-section bg-white border rounded-xl overflow-hidden ${oficial ? 'border-slate-300 shadow' : 'border-amber-200 shadow-card-lg'}`}>
-          <div className={`flex items-center gap-2.5 px-5 py-3 ${oficial ? 'bg-slate-50 border-b border-slate-200' : 'bg-gradient-to-r from-amber-50 to-orange-50 border-b border-amber-200'}`}>
-            <MessageSquare className="w-4 h-4 text-amber-600 flex-shrink-0" strokeWidth={2.4} />
-            <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-amber-800">Observaciones de Secretaría Académica</p>
-          </div>
-          <div className="p-5">
-            <p className="text-sm text-slate-700 leading-relaxed">{observaciones}</p>
-          </div>
+      {/* OBSERVACIONES DE SECRETARÍA ACADÉMICA (siempre visible) */}
+      <div className={`mb-5 boletin-section bg-white border rounded-xl overflow-hidden ${oficial ? 'border-slate-300 shadow' : 'border-amber-200 shadow-card-lg'}`}>
+        <div className={`flex items-center gap-2.5 px-5 py-3 ${oficial ? 'bg-slate-50 border-b border-slate-200' : 'bg-gradient-to-r from-amber-50 to-orange-50 border-b border-amber-200'}`}>
+          <MessageSquare className="w-4 h-4 text-amber-600 flex-shrink-0" strokeWidth={2.4} />
+          <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-amber-800">Observaciones de Secretaría Académica</p>
         </div>
-      )}
+        <div className="p-5">
+          <p className="text-sm text-slate-700 leading-relaxed">
+            {observaciones || 'Sin observaciones registradas por Secretaría Académica.'}
+          </p>
+        </div>
+      </div>
 
       {/* FIRMAS */}
       <section className={`mb-6 boletin-section bg-white border rounded-xl px-5 py-6 ${oficial ? 'border-slate-300 shadow' : 'border-primary/25 shadow-card-lg'}`}>
@@ -1243,6 +1243,7 @@ export function StudentReportCard() {
       ciclosCompletados={ciclosCompletados}
       ciclosTotales={ciclosTotales}
       codigoVerificacion={codigoVerificacion}
+      observaciones={observaciones}
     />
     </>
   );

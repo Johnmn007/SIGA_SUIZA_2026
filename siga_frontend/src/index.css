@@ -639,6 +639,30 @@
   margin-top: 10px;
 }
 
+/* --- Observaciones de Secretaría --- */
+.bp-obs {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid #fcd34d;
+  background: #fffbeb;
+  border-radius: 6px;
+  font-size: 10px;
+  color: #334155;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.bp-obs b {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #92400e;
+}
+
 /* --- Firmas --- */
 .bp-signs {
   display: grid;

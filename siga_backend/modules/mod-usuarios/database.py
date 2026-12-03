@@ -44,10 +44,22 @@ async def get_db():
         finally:
             await db.close()
 
-async def init_db():
-    try:
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all, checkfirst=True)
-        print("Tablas creadas/verificadas")
-    except Exception as e:
-        print(f"init_db: tablas ya existen o error menor: {e}")
+async def init_db(intentos: int = 6):
+    """Crea el esquema del módulo.
+
+    Se reintenta porque varios módulos arrancan a la vez y ``create_all`` de
+    ``outbox_events`` puede chocar (unique violation en pg_class) o encontrar
+    Postgres aún iniciando. Sin reintentos el módulo queda sin tablas y sus
+    endpoints responden 500 para siempre.
+    """
+    import asyncio
+    for intento in range(1, intentos + 1):
+        try:
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all, checkfirst=True)
+            print("Tablas creadas/verificadas")
+            return
+        except Exception as e:
+            print(f"init_db intento {intento}/{intentos}: {e}")
+            await asyncio.sleep(3)
+    print("init_db: NO se pudo preparar el esquema tras varios intentos")

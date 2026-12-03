@@ -7,6 +7,7 @@ export function BoletinImpresion({
   ciclosCompletados,
   ciclosTotales,
   codigoVerificacion,
+  observaciones,
 }) {
   const lista = Array.isArray(ciclos) ? ciclos : [];
   const unidadesTotales = lista.reduce(
@@ -105,6 +106,11 @@ export function BoletinImpresion({
       <p className="bp-scale">
         Escala de calificación: 0 a 20 &middot; Nota mínima aprobatoria: 13
       </p>
+
+      <div className="bp-obs">
+        <b>Observaciones de Secretaría Académica:</b>
+        <span>{observaciones || 'Sin observaciones registradas por Secretaría Académica.'}</span>
+      </div>
 
       <div className="bp-signs">
         <div className="bp-sign">

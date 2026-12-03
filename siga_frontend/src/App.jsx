@@ -11,6 +11,7 @@ import { EnrollmentDashboard } from './modules/enrollment/EnrollmentDashboard';
 import { EvaluationDashboard } from './modules/evaluation/EvaluationDashboard';
 import { CoordinatorSupervision } from './modules/evaluation/CoordinatorSupervision';
 import { StudentReportCard } from './modules/evaluation/StudentReportCard';
+import { NotasDelCiclo } from './modules/evaluation/NotasDelCiclo';
 import { AdminDashboard } from './modules/admin/AdminDashboard';
 import { TramitesDashboard } from './modules/academic/TramitesDashboard';
 import { FinancesDashboard } from './modules/finances/FinancesDashboard';
@@ -39,7 +40,7 @@ function AppContent() {
     if (userRoles.includes('superadmin') || userRoles.includes('admin')) return 'dashboard';
     if (userRoles.includes('coordinador_programa')) return 'coordinator_academic';
     if (userRoles.includes('docente')) return 'evaluation';
-    if (userRoles.includes('estudiante')) return 'report_card';
+    if (userRoles.includes('estudiante')) return 'notas_ciclo';
     if (userRoles.includes('secretaria_academica')) return 'students';
     if (userRoles.includes('secretaria_programa')) return 'enrollment';
     if (userRoles.includes('caja_tesoreria')) return 'finanzas';
@@ -78,6 +79,7 @@ function AppContent() {
       case 'coordinator_eval': return <CoordinatorSupervision />;
       case 'coordinator_academic': return <CoordinatorAcademic />;
       case 'report_card': return <StudentReportCard />;
+      case 'notas_ciclo': return <NotasDelCiclo onNavigate={setCurrentView} />;
       case 'tramites': return <TramitesDashboard />;
       case 'finanzas': return <FinancesDashboard />;
       case 'admin': return <AdminDashboard onNavigate={setCurrentView} />;

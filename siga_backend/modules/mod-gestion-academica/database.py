@@ -83,13 +83,22 @@ async def ensure_schema():
     print("Esquema de matrícula verificado/actualizado")
 
 
-async def init_db():
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-        # Migración seguro para BDs existentes: ampliar foto_url a TEXT
-        # (permite guardar la foto del estudiante como data-URL base64)
+async def init_db(intentos: int = 6):
+    """Crea el esquema del módulo (con reintentos por arranques simultáneos)."""
+    import asyncio
+    for intento in range(1, intentos + 1):
         try:
-            await conn.execute(text("ALTER TABLE estudiantes ALTER COLUMN foto_url TYPE TEXT"))
-        except Exception as exc:
-            print(f"  • foto_url (TEXT) check skipped: {exc}")
-    print("Tablas creadas/verificadas")
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all)
+                # Migración seguro para BDs existentes: ampliar foto_url a TEXT
+                # (permite guardar la foto del estudiante como data-URL base64)
+                try:
+                    await conn.execute(text("ALTER TABLE estudiantes ALTER COLUMN foto_url TYPE TEXT"))
+                except Exception as exc:
+                    print(f"  • foto_url (TEXT) check skipped: {exc}")
+            print("Tablas creadas/verificadas")
+            return
+        except Exception as e:
+            print(f"init_db intento {intento}/{intentos}: {e}")
+            await asyncio.sleep(3)
+    print("init_db: NO se pudo preparar el esquema tras varios intentos")

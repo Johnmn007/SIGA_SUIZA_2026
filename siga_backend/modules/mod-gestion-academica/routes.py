@@ -432,6 +432,161 @@ async def mi_ficha(i=Depends(identidad), db: AsyncSession = Depends(get_db)):
             "apellidos": r.apellidos, "programa_id": r.programa_id, "estado_academico": r.estado_academico}
 
 
+@router.get("/estudiantes/mis-cursos")
+async def mis_cursos(i=Depends(identidad), db: AsyncSession = Depends(get_db)):
+    """Cursos que el alumno está llevando en su periodo vigente (su propia matrícula).
+
+    Es lo que ve al iniciar sesión ("Notas del Ciclo"); el documento histórico de
+    Notas por Ciclos sigue disponible en el menú "Boletín de Notas".
+    """
+    estudiante_id = await id_ficha_propia(db, i)
+    if not estudiante_id:
+        raise HTTPException(status_code=404, detail="Tu cuenta no está vinculada a una ficha de estudiante.")
+
+    est = (await db.execute(select(Estudiante).where(Estudiante.id == estudiante_id))).scalar_one_or_none()
+    if not est:
+        raise HTTPException(status_code=404, detail="Estudiante no encontrado")
+
+    periodo_id = await _periodo_por_defecto_boletin(db, estudiante_id)
+    periodo = (await db.execute(
+        text("SELECT id, codigo, estado, fecha_inicio, fecha_fin FROM periodos_academicos WHERE id = :p"),
+        {"p": periodo_id},
+    )).mappings().first()
+
+    programa = None
+    if est.programa_id:
+        programa = (await db.execute(
+            text("SELECT id, nombre FROM programas_estudio WHERE id = :p"), {"p": est.programa_id}
+        )).mappings().first()
+
+    matricula = (await db.execute(
+        select(Matricula).options(selectinload(Matricula.detalles))
+        .where(Matricula.estudiante_id == estudiante_id)
+        .where(Matricula.periodo_id == periodo_id)
+        .order_by(Matricula.id.desc())
+    )).scalars().first()
+
+    cursos = []
+    resumen = {"total_cursos": 0, "creditos": 0, "aprobados": 0, "desaprobados": 0,
+               "en_curso": 0, "con_notas": 0, "promedio": None}
+
+    if matricula:
+        detalles = list(matricula.detalles)
+        unidades_ids = [d.unidad_didactica_id for d in detalles]
+        det_ids = [d.id for d in detalles]
+
+        # Malla de la carrera: nombre, crédito y ciclo de cada unidad matriculada.
+        malla = {}
+        if unidades_ids and est.programa_id:
+            ph = ','.join(f':u{n}' for n in range(len(unidades_ids)))
+            filas = (await db.execute(text(f"""
+                SELECT pu.id, pu.nombre, pm.periodo AS ciclo, pm.nombre AS modulo, pu.orden
+                FROM programa_unidades pu
+                JOIN programa_modulos pm ON pm.id = pu.programa_modulo_id
+                WHERE pm.programa_id = :pid AND pu.id IN ({ph})
+            """), {"pid": est.programa_id, **{f'u{n}': uid for n, uid in enumerate(unidades_ids)}})).mappings().all()
+            malla = {f["id"]: dict(f) for f in filas}
+
+        # Sin malla (carreras que aún no la importaron): se toma el catálogo del plan.
+        faltantes = [uid for uid in unidades_ids if uid not in malla]
+        if faltantes:
+            ph = ','.join(f':u{n}' for n in range(len(faltantes)))
+            filas = (await db.execute(text(f"""
+                SELECT up.id, up.nombre, mp.nombre AS modulo, mp.orden AS orden_modulo, up.orden
+                FROM unidades_plan up
+                JOIN modulos_plan mp ON mp.id = up.modulo_id
+                WHERE up.id IN ({ph})
+            """), {f'u{n}': uid for n, uid in enumerate(faltantes)})).mappings().all()
+            for f in filas:
+                fila = dict(f)
+                fila["ciclo"] = _numero_ciclo(fila.get("modulo"), fila.get("orden_modulo"))
+                malla.setdefault(f["id"], fila)
+
+        # Docente y sección de la carga lectiva del periodo.
+        docentes = {}
+        if unidades_ids:
+            ph = ','.join(f':u{n}' for n in range(len(unidades_ids)))
+            cl = (await db.execute(text(f"""
+                SELECT cl.unidad_didactica_id, cl.turno, cl.seccion, cu.full_name
+                FROM carga_lectiva cl
+                LEFT JOIN core_users cu ON cu.id = cl.docente_id
+                WHERE cl.periodo_id = :pid AND cl.unidad_didactica_id IN ({ph})
+                ORDER BY cl.id DESC
+            """), {"pid": periodo_id, **{f'u{n}': uid for n, uid in enumerate(unidades_ids)}})).mappings().all()
+            for row in cl:
+                docentes.setdefault(row["unidad_didactica_id"], dict(row))
+
+        # Notas registradas por el docente en este periodo.
+        evals = {}
+        if det_ids:
+            ph = ','.join(f':d{n}' for n in range(len(det_ids)))
+            rows = (await db.execute(text(f"""
+                SELECT matricula_detalle_id, nota_c1, nota_c2, nota_c3, nota_final, estado
+                FROM evaluacion_registros WHERE matricula_detalle_id IN ({ph})
+            """), {f'd{n}': did for n, did in enumerate(det_ids)})).mappings().all()
+            evals = {r["matricula_detalle_id"]: dict(r) for r in rows}
+
+        for det in detalles:
+            info = malla.get(det.unidad_didactica_id, {})
+            reg = evals.get(det.id)
+            doc = docentes.get(det.unidad_didactica_id)
+            parciales = [reg[k] for k in ("nota_c1", "nota_c2", "nota_c3") if reg and reg[k] is not None]
+            nota = reg.get("nota_final") if reg else None
+            if nota is None and parciales:
+                nota = round(sum(parciales) / len(parciales))
+            ciclo = info.get("ciclo")
+            cursos.append({
+                "unidad_id": det.unidad_didactica_id,
+                "nombre": info.get("nombre") or f"Unidad {det.unidad_didactica_id}",
+                "modulo": info.get("modulo"),
+                "ciclo": ciclo,
+                "orden": info.get("orden"),
+                "ciclo_titulo": _titulo_ciclo(ciclo) if ciclo is not None else None,
+                "creditos": det.creditos,
+                "estado": (reg.get("estado") if reg and reg.get("estado") else det.estado_curso) or "cursando",
+                "nota_c1": reg.get("nota_c1") if reg else None,
+                "nota_c2": reg.get("nota_c2") if reg else None,
+                "nota_c3": reg.get("nota_c3") if reg else None,
+                "nota_final": reg.get("nota_final") if reg else None,
+                "nota": nota,
+                "docente": doc.get("full_name") if doc else None,
+                "turno": doc.get("turno") if doc else None,
+                "seccion": doc.get("seccion") if doc else None,
+            })
+        cursos.sort(key=lambda c: (
+            c["ciclo"] if c["ciclo"] is not None else 99,
+            c.get("orden") if c.get("orden") is not None else 999,
+            c["nombre"],
+        ))
+
+        notas = [c["nota"] for c in cursos if c["nota"] is not None]
+        resumen = {
+            "total_cursos": len(cursos),
+            "creditos": sum(c["creditos"] or 0 for c in cursos),
+            "aprobados": sum(1 for c in cursos if c["estado"] == "aprobado"),
+            "desaprobados": sum(1 for c in cursos if c["estado"] == "desaprobado"),
+            "en_curso": sum(1 for c in cursos if c["estado"] in ("cursando", "matriculado", "en_curso")),
+            "con_notas": len(notas),
+            "promedio": round(sum(notas) / len(notas), 1) if notas else None,
+        }
+
+    return {
+        "estudiante": {
+            "id": est.id, "codigo_estudiante": est.codigo_estudiante, "dni": est.dni,
+            "nombres": est.nombres, "apellidos": est.apellidos,
+            "estado_academico": est.estado_academico, "ciclo_actual": est.ciclo_actual,
+        },
+        "programa": dict(programa) if programa else None,
+        "periodo": dict(periodo) if periodo else None,
+        "matricula": {
+            "id": matricula.id, "estado_matricula": matricula.estado_matricula,
+            "ciclo": matricula.ciclo, "creditos": resumen["creditos"],
+        } if matricula else None,
+        "cursos": cursos,
+        "resumen": resumen,
+    }
+
+
 @router.get("/estudiantes/{estudiante_id}", response_model=EstudianteResponse, dependencies=[Depends(acceso_estudiante)])
 async def obtener_estudiante(estudiante_id: int, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Estudiante).where(Estudiante.id == estudiante_id))
