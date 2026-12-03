@@ -16,13 +16,6 @@ def hash_password(password: str) -> str:
 
 USERS_DATA = [
     {"email": "admin@siga.edu", "full_name": "Super Admin", "role": "superadmin", "is_superuser": True, "password": "admin123"},
-    {"email": "secretaria@siga.edu", "full_name": "Ana Perez (Secretaria)", "role": "secretaria_academica", "password": "secretaria123"},
-    {"email": "secretaria_prog@siga.edu", "full_name": "Maria Garcia (Secretaria Programa)", "role": "secretaria_programa", "password": "secretariaprog123"},
-    {"email": "docente@siga.edu", "full_name": "Carlos Gomez (Docente)", "role": "docente", "password": "docente123"},
-    {"email": "coordinador@siga.edu", "full_name": "Miguel Torres (Coordinador)", "role": "coordinador_programa", "password": "coordinador123"},
-    {"email": "estudiante@siga.edu", "full_name": "Juan Lopez (Estudiante)", "role": "estudiante", "password": "estudiante123"},
-    {"email": "director@siga.edu", "full_name": "Dr. Roberto Sanchez (Director)", "role": "director", "password": "director123"},
-    {"email": "tesoreria@siga.edu", "full_name": "Laura Martinez (Caja)", "role": "caja_tesoreria", "password": "tesoreria123"},
 ]
 
 async def seed_users():

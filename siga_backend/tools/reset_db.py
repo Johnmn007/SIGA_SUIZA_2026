@@ -51,30 +51,16 @@ def main():
     -- Sincronizar secuencia de roles por si acaso
     SELECT setval(pg_get_serial_sequence('core_roles', 'id'), coalesce(max(id),0) + 1, false) FROM core_roles;
 
-    -- Insertar Usuarios con sus contraseñas en Bcrypt
+    -- Insertar usuario administrador por defecto (contraseña en Bcrypt)
     INSERT INTO core_users (id, email, full_name, hashed_password, is_active, is_superuser) VALUES
-    (1, 'admin@siga.edu', 'Super Admin', crypt('admin123', gen_salt('bf')), true, true),
-    (2, 'tesoreria@siga.edu', 'Caja y Tesorería', crypt('tesoreria123', gen_salt('bf')), true, false),
-    (3, 'secretaria@siga.edu', 'Secretaría Académica', crypt('secretaria123', gen_salt('bf')), true, false),
-    (4, 'coordinador@siga.edu', 'Coordinador Programa', crypt('coordinador123', gen_salt('bf')), true, false),
-    (5, 'admision@siga.edu', 'Oficina Admisión', crypt('admision123', gen_salt('bf')), true, false),
-    (6, 'docente@siga.edu', 'Docente', crypt('docente123', gen_salt('bf')), true, false),
-    (7, 'estudiante@siga.edu', 'Estudiante', crypt('estudiante123', gen_salt('bf')), true, false),
-    (8, 'secretaria_prog@siga.edu', 'Secretaría de Programa', crypt('secretariaprog123', gen_salt('bf')), true, false);
+    (1, 'admin@siga.edu', 'Super Admin', crypt('admin123', gen_salt('bf')), true, true);
 
     -- Sincronizar secuencias de usuarios
     SELECT setval(pg_get_serial_sequence('core_users', 'id'), coalesce(max(id),0) + 1, false) FROM core_users;
 
-    -- Asociar Usuarios con Roles
+    -- Asociar Usuario Admin con Rol Superadmin
     INSERT INTO core_user_roles (user_id, role_id) VALUES
-    (1, 1),
-    (2, 2),
-    (3, 3),
-    (4, 4),
-    (5, 5),
-    (6, 6),
-    (7, 7),
-    (8, 8);
+    (1, 1);
 
     -- Garantizar Permisos Base (ON CONFLICT DO NOTHING para no romper si ya existen)
     INSERT INTO core_permissions (id, name, description) VALUES
@@ -123,7 +109,7 @@ def main():
         
         if process.returncode == 0:
             print("\n¡Base de datos reiniciada e inicializada con éxito!")
-            print("Todos los usuarios de prueba han sido cargados con sus respectivas contraseñas.")
+            print("Usuario administrador por defecto cargado (admin@siga.edu).")
         else:
             print("\nOcurrió un error al ejecutar los comandos SQL:")
             print(stderr)
