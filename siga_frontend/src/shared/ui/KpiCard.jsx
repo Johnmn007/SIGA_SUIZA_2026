@@ -27,30 +27,30 @@ export function KpiCard({
       } ${className}`}
     >
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           {label}
         </p>
-        <p className="mt-1.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 tabular-data">
+        <p className="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 tabular-data">
           {value}
         </p>
         {hint && (
-          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-snug">
             {hint}
           </p>
         )}
         {actionLabel && (
-          <span className="mt-2.5 inline-flex items-center text-xs font-bold text-primary">
+          <span className="mt-2 inline-flex items-center text-xs font-bold text-primary">
             {actionLabel} →
           </span>
         )}
       </div>
       {Icon && (
         <span
-          className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${
+          className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${
             ICON_TONES[tone] || ICON_TONES.primary
           }`}
         >
-          <Icon size={20} />
+          <Icon size={18} />
         </span>
       )}
     </Tag>

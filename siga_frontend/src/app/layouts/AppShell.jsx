@@ -181,7 +181,7 @@ export function AppShell({ children, currentView, onNavigate }) {
 
       {/* Topbar Institucional */}
       <nav className="sticky top-0 z-30 border-b border-line bg-surface/85 backdrop-blur-md no-print">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-5 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             {!isEstudianteOnly && (
               <button
@@ -199,14 +199,14 @@ export function AppShell({ children, currentView, onNavigate }) {
               onClick={() => handleSelectNav(isEstudianteOnly ? '/mi-portal' : '/inicio')}
               className="flex items-center gap-2.5 text-left cursor-pointer group"
             >
-              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0044B2] to-[#0284C7] text-white flex items-center justify-center shadow-sm shrink-0">
-                <GraduationCap size={20} />
+              <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0044B2] to-[#0284C7] text-white flex items-center justify-center shadow-sm shrink-0">
+                <GraduationCap size={18} />
               </span>
               <span className="leading-tight min-w-0">
-                <span className="block text-sm sm:text-base font-extrabold tracking-tight">
+                <span className="block text-sm font-extrabold tracking-tight">
                   IESTP <span className="text-primary">Suiza</span>
                 </span>
-                <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest truncate">
+                <span className="block text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest truncate">
                   {activeNavItem ? activeNavItem.label : 'SIGA 360°'}
                 </span>
               </span>
@@ -322,16 +322,16 @@ export function AppShell({ children, currentView, onNavigate }) {
       </nav>
 
       {/* Contenedor Principal: Sidebar Desktop + Área de Trabajo */}
-      <div className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6">
+      <div className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-5 py-4 flex flex-col lg:flex-row gap-5">
         {!isEstudianteOnly && (
           <aside
             ref={sidebarRef}
             data-sidebar
             className={`hidden lg:flex flex-col shrink-0 transition-all duration-200 no-print ${
-              sidebarCollapsed ? 'w-[76px]' : 'w-64'
+              sidebarCollapsed ? 'w-[68px]' : 'w-60'
             }`}
           >
-            <div className="glass-card p-3 sticky top-22 flex flex-col gap-3">
+            <div className="glass-card p-2.5 sticky top-18 flex flex-col gap-2.5">
               <div className="flex items-center justify-between px-2 pt-1">
                 {!sidebarCollapsed && (
                   <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
@@ -366,7 +366,7 @@ export function AppShell({ children, currentView, onNavigate }) {
                           type="button"
                           onClick={() => handleSelectNav(item)}
                           title={sidebarCollapsed ? item.label : undefined}
-                          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                          className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                             sidebarCollapsed ? 'justify-center' : 'text-left'
                           } ${
                             active
@@ -374,7 +374,7 @@ export function AppShell({ children, currentView, onNavigate }) {
                               : 'text-slate-600 dark:text-slate-300 hover:bg-slate-light hover:text-primary'
                           }`}
                         >
-                          <Icon size={17} className="shrink-0" />
+                          <Icon size={16} className="shrink-0" />
                           {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                         </button>
                       );

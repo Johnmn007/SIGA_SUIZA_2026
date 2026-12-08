@@ -40,26 +40,26 @@ export function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
-      <div className="glass-panel overflow-hidden max-w-5xl w-full flex flex-col lg:flex-row shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center p-4 sm:p-5">
+      <div className="glass-panel overflow-hidden max-w-4xl w-full flex flex-col lg:flex-row shadow-2xl">
         {/* Panel de Identidad IESTP Suiza + Geometría Kené */}
-        <div className="relative lg:w-5/12 flex flex-col justify-between p-7 sm:p-10 lg:p-12 text-white bg-gradient-to-br from-[#001F58] via-[#003388] to-[#0284C7] kene-texture overflow-hidden">
+        <div className="relative lg:w-5/12 flex flex-col justify-between p-6 sm:p-8 lg:p-9 text-white bg-gradient-to-br from-[#001F58] via-[#003388] to-[#0284C7] kene-texture overflow-hidden">
           <div className="relative z-10">
-            <div className="flex items-center gap-3.5 mb-6 lg:mb-8">
-              <div className="w-12 h-12 lg:w-14 lg:h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0">
-                <GraduationCap className="w-7 h-7 lg:w-8 lg:h-8 text-sky-200" />
+            <div className="flex items-center gap-3 mb-5 lg:mb-6">
+              <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0">
+                <GraduationCap className="w-6 h-6 lg:w-7 lg:h-7 text-sky-200" />
               </div>
               <div>
-                <p className="text-[11px] uppercase tracking-[0.2em] text-sky-200/90 font-bold">
+                <p className="text-[10px] uppercase tracking-[0.2em] text-sky-200/90 font-bold">
                   Pucallpa · Ucayali
                 </p>
-                <h1 className="text-2xl lg:text-3xl font-extrabold tracking-tight leading-tight">
+                <h1 className="text-xl lg:text-2xl font-extrabold tracking-tight leading-tight">
                   IESTP Suiza
                 </h1>
               </div>
             </div>
 
-            <h2 className="text-lg lg:text-2xl font-bold mb-2.5 leading-snug">
+            <h2 className="text-base lg:text-xl font-bold mb-2 leading-snug">
               Ecosistema Académico 360°
             </h2>
             <p className="text-blue-100/90 text-xs sm:text-sm leading-relaxed mb-6 lg:mb-8">
@@ -92,25 +92,25 @@ export function LoginForm() {
         </div>
 
         {/* Panel de Acceso */}
-        <div className="w-full lg:w-7/12 p-7 sm:p-10 lg:p-14 bg-surface text-slate-text relative">
+        <div className="w-full lg:w-7/12 p-6 sm:p-8 lg:p-10 bg-surface text-slate-text relative">
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={resolvedTheme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-            className="absolute top-5 right-5 p-2.5 rounded-xl border border-line bg-slate-light text-slate-600 dark:text-slate-300 hover:text-primary transition-colors cursor-pointer"
+            className="absolute top-4 right-4 p-2 rounded-lg border border-line bg-slate-light text-slate-600 dark:text-slate-300 hover:text-primary transition-colors cursor-pointer"
           >
-            {resolvedTheme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            {resolvedTheme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
-          <div className="mb-8 max-w-md mx-auto">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-soft text-primary text-xs font-bold mb-4">
+          <div className="mb-6 max-w-md mx-auto">
+            <span className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-primary-soft text-primary text-[11px] font-bold mb-3">
               <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
               Acceso Institucional
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
               Iniciar Sesión
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
               Ingresa con tu correo institucional y contraseña.
             </p>
           </div>

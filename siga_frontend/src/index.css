@@ -32,6 +32,10 @@
 }
 
 @layer base {
+  html {
+    font-size: 14.5px;
+  }
+
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
@@ -74,15 +78,16 @@
     box-shadow: var(--shadow-md);
   }
   .btn-primary {
-    @apply bg-gradient-to-r from-[#0044B2] to-[#002D7A] hover:from-[#003999] hover:to-[#00225E] text-white font-semibold px-4 py-2.5 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 focus:outline-none cursor-pointer;
+    @apply bg-gradient-to-r from-[#0044B2] to-[#002D7A] hover:from-[#003999] hover:to-[#00225E] text-white text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 focus:outline-none cursor-pointer;
   }
   .input-field {
     width: 100%;
-    padding: 0.55rem 0.9rem;
+    padding: 0.48rem 0.8rem;
+    font-size: 0.875rem;
     background-color: var(--bg-surface);
     color: var(--text-primary);
     border: 1px solid var(--border-strong);
-    border-radius: 0.65rem;
+    border-radius: 0.6rem;
     transition: border-color 150ms ease, box-shadow 150ms ease;
   }
   .input-field:focus {
@@ -188,8 +193,8 @@
 .bento-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 1rem;
-  padding: 1.5rem;
+  border-radius: 0.875rem;
+  padding: 1.15rem;
   box-shadow: var(--shadow-sm);
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease;
   position: relative;
@@ -356,6 +361,10 @@
 }
 
 @media print {
+  html {
+    font-size: 14px !important;
+  }
+
   :root,
   :root.dark {
     color-scheme: light !important;
