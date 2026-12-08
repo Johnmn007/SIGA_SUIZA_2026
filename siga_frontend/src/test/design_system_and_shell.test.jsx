@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -171,5 +173,12 @@ describe('Design System 2.0, Navegación y Flujo Interactivo', () => {
       expect(dialog).toBeInTheDocument();
       expect(within(dialog).getByText('Matrícula Ordinaria 2026-I')).toBeInTheDocument();
     });
+  });
+
+  it('index.css vincula dark: solo a .dark y define tokens semanticos --color-line y --color-primary-hover', () => {
+    const css = fs.readFileSync(path.resolve(__dirname, '../index.css'), 'utf8');
+    expect(css).toMatch(/@custom-variant\s+dark\s+\(&:where\(\.dark,\s*\.dark \*\)\);/);
+    expect(css).toContain('--color-line: var(--border-subtle);');
+    expect(css).toContain('--color-primary-hover: var(--brand-primary-hover);');
   });
 });

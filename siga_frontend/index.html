@@ -8,7 +8,7 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('siga_theme') || 'system';
+          var saved = localStorage.getItem('siga_theme') || 'light';
           var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
           var isDark = saved === 'dark' || (saved === 'system' && prefersDark);
           document.documentElement.classList.toggle('dark', isDark);

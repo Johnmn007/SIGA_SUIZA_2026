@@ -1,17 +1,24 @@
 @import "./styles/tokens.css";
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-primary: var(--brand-primary);
+  --color-primary-hover: var(--brand-primary-hover);
   --color-primary-dark: var(--brand-primary-hover);
   --color-primary-light: var(--brand-primary-light);
   --color-primary-soft: var(--brand-soft);
+  --color-accent: var(--brand-accent);
+  --color-accent-soft: var(--brand-accent-soft);
   --color-secondary: var(--brand-deep);
   --color-secondary-dark: #001F58;
   --color-background: var(--bg-canvas);
   --color-surface: var(--bg-surface);
   --color-slate-text: var(--text-primary);
   --color-slate-light: var(--bg-surface-subtle);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-muted: var(--text-muted);
   --color-navy: var(--text-secondary);
   --color-darkaccent: #0F172A;
 
@@ -116,15 +123,22 @@
 :root.dark .bg-white\/90,
 :root.dark .bg-white\/80,
 :root.dark .bg-white\/70,
-:root.dark .bg-white\/60 {
+:root.dark .bg-white\/60,
+:root.dark .bg-white\/50,
+:root.dark .bg-white\/40 {
   background-color: var(--bg-surface-elevated) !important;
 }
 :root.dark .bg-slate-50,
+:root.dark .bg-slate-50\/80,
 :root.dark .bg-slate-50\/70,
 :root.dark .bg-slate-50\/60,
 :root.dark .bg-slate-50\/50,
+:root.dark .bg-slate-50\/40,
 :root.dark .bg-slate-100,
-:root.dark .bg-slate-200\/50 {
+:root.dark .bg-slate-100\/80,
+:root.dark .bg-slate-200\/50,
+:root.dark .hover\:bg-slate-50:hover,
+:root.dark .hover\:bg-slate-100:hover {
   background-color: var(--bg-surface-subtle) !important;
 }
 :root.dark .text-slate-950,
@@ -142,11 +156,14 @@
 }
 :root.dark .border-slate-100,
 :root.dark .border-slate-200,
+:root.dark .border-slate-200\/60,
 :root.dark .border-slate-200\/80,
 :root.dark .border-slate-200\/90,
 :root.dark .border-slate-300,
 :root.dark .border-white\/50,
-:root.dark .border-white\/60 {
+:root.dark .border-white\/60,
+:root.dark .divide-slate-100 > :not(:last-child),
+:root.dark .divide-slate-200 > :not(:last-child) {
   border-color: var(--border-subtle) !important;
 }
 :root.dark select,
