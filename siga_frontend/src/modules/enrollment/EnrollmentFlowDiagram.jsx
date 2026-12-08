@@ -47,11 +47,37 @@ function BlockHeader({ number, title, icon: Icon, tone = 'slate' }) {
   );
 }
 
-function Block({ number, title, icon: Icon, tone = 'slate', children, className = '' }) {
+function Block({ number, title, icon: Icon, tone = 'slate', children, className = '', onOpen, actionLabel = 'Ir a esta estación' }) {
+  const interactive = typeof onOpen === 'function';
   return (
-    <section className={`flex flex-col overflow-hidden rounded-2xl border-2 border-slate-200 bg-white shadow-glass ${className}`}>
+    <section
+      onClick={interactive ? onOpen : undefined}
+      role={interactive ? 'button' : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      onKeyDown={
+        interactive
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onOpen();
+              }
+            }
+          : undefined
+      }
+      className={`flex flex-col overflow-hidden rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-glass transition-all ${
+        interactive ? 'cursor-pointer hover:-translate-y-1 hover:border-primary hover:shadow-xl group' : ''
+      } ${className}`}
+    >
       <BlockHeader number={number} title={title} icon={Icon} tone={tone} />
-      <div className="flex flex-1 flex-col p-5">{children}</div>
+      <div className="flex flex-1 flex-col p-5">
+        {children}
+        {interactive && (
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] font-bold text-primary">
+            <span>{actionLabel}</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+          </div>
+        )}
+      </div>
     </section>
   );
 }
@@ -156,7 +182,7 @@ function Note({ icon: Icon = Sparkles, tone = 'violet', children }) {
   );
 }
 
-function Restricciones() {
+function Restricciones({ onOpen }) {
   const items = [
     'Máximo de créditos por ciclo según lo establecido en el plan de estudios vigente.',
     'El alumno con cursos a cargo no puede exceder el límite de unidades reprobadas admitidas.',
@@ -164,7 +190,24 @@ function Restricciones() {
     'Una unidad didáctica no puede cursarse por tercera vez.',
   ];
   return (
-    <section className="flex flex-col overflow-hidden rounded-2xl border-2 border-pink-200 bg-white shadow-glass">
+    <section
+      onClick={onOpen}
+      role={onOpen ? 'button' : undefined}
+      tabIndex={onOpen ? 0 : undefined}
+      onKeyDown={
+        onOpen
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onOpen();
+              }
+            }
+          : undefined
+      }
+      className={`flex flex-col overflow-hidden rounded-2xl border-2 border-pink-200 dark:border-pink-500/30 bg-white dark:bg-slate-900 shadow-glass transition-all ${
+        onOpen ? 'cursor-pointer hover:-translate-y-1 hover:border-pink-500 hover:shadow-xl group' : ''
+      }`}
+    >
       <header className="flex items-center gap-3 bg-pink-600 px-5 py-3.5 text-white">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/20">
           <Lock className="h-4 w-4" />
@@ -179,35 +222,76 @@ function Restricciones() {
       </header>
       <div className="flex flex-1 flex-col gap-2.5 p-5">
         {items.map((item) => (
-          <div key={item} className="flex gap-2.5 rounded-lg border border-pink-100 bg-pink-50/60 px-3 py-2">
+          <div key={item} className="flex gap-2.5 rounded-lg border border-pink-100 dark:border-pink-500/20 bg-pink-50/60 dark:bg-pink-500/10 px-3 py-2">
             <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pink-500" />
-            <p className="text-xs leading-relaxed text-pink-900/80">{item}</p>
+            <p className="text-xs leading-relaxed text-pink-900/80 dark:text-pink-200">{item}</p>
           </div>
         ))}
+        {onOpen && (
+          <div className="mt-auto pt-3 border-t border-pink-100 dark:border-pink-500/20 flex items-center justify-between text-[11px] font-bold text-pink-600 dark:text-pink-300">
+            <span>Probar reglas de restricciones</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
-export function EnrollmentFlowDiagram() {
+export function EnrollmentFlowDiagram({ onNavigateTab, students = [], periodoActual = null }) {
+  const totalEst = Array.isArray(students) ? students.length : 0;
+  const matriculados = (Array.isArray(students) ? students : []).filter(
+    (s) => s.condicion_periodo === 'matriculado' || s.estado_academico === 'matriculado'
+  ).length;
+  const cachimbos = (Array.isArray(students) ? students : []).filter(
+    (s) => s.condicion_periodo === 'cachimbo'
+  ).length;
+  const historicos = (Array.isArray(students) ? students : []).filter(
+    (s) => s.condicion_periodo === 'historico'
+  ).length;
+
+  const irA = (tabId) => {
+    if (typeof onNavigateTab === 'function') onNavigateTab(tabId);
+  };
+
   return (
-    <div className="animate-fade-in">
+    <div className="animate-fade-in space-y-5">
       <SectionInfoBlock
         icon={Workflow}
         ghostIcon={GitBranch}
-        title="9. Diagrama de flujo"
+        title="9. Diagrama de flujo interactivo"
         description={
           <>
-            Visualiza el flujo general del proceso de matrícula desde la admisión hasta la validación
-            y resultado final, según el tipo de alumno y sus condiciones académicas.
+            Explora el proceso completo desde la admisión hasta la consolidación y boleta QR.
+            Haz clic en cualquier bloque del flujo para ir directamente a esa estación operativa.
           </>
         }
-        chips={['Admisión', 'Matrícula', 'Validación', 'Resultado']}
+        chips={['Interactivo', 'Tiempo real', '8 Estaciones', 'MINEDU']}
       />
 
-      <div className="mt-6 grid grid-cols-1 items-stretch gap-4 xl:grid-cols-12">
+      {/* Resumen en vivo del flujo */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { label: periodoActual ? `Habilitados (${periodoActual.codigo})` : 'Padrón Visible', val: totalEst, tab: 'list', tone: 'text-primary' },
+          { label: 'Ingresantes (Cachimbos)', val: cachimbos, tab: 'admision', tone: 'text-emerald-600' },
+          { label: 'Históricos / Continuadores', val: historicos, tab: 'tipos', tone: 'text-violet-600' },
+          { label: 'Matriculados en Periodo', val: matriculados, tab: 'resultado', tone: 'text-sky-600' },
+        ].map((stat) => (
+          <button
+            key={stat.label}
+            type="button"
+            onClick={() => irA(stat.tab)}
+            className="glass-card p-4 text-left hover:border-primary/50 transition-all cursor-pointer"
+          >
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{stat.label}</p>
+            <p className={`text-2xl font-extrabold tabular-data mt-1 ${stat.tone}`}>{stat.val}</p>
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4 grid grid-cols-1 items-stretch gap-4 xl:grid-cols-12">
         <div className="xl:col-span-3">
-          <Block number="1" title="Admisión" icon={UserPlus} tone="slate" className="h-full">
+          <Block number="1" title="Admisión" icon={UserPlus} tone="slate" className="h-full" onOpen={() => irA('admision')} actionLabel="Abrir Admisión Ciclo I">
             <div className="flex flex-wrap gap-1.5">
               {['FileSpreadsheet', 'FileJson'].map((name) => {
                 const Icon = name === 'FileSpreadsheet' ? FileSpreadsheet : FileJson;
@@ -245,7 +329,7 @@ export function EnrollmentFlowDiagram() {
         </div>
 
         <div className="xl:col-span-5">
-          <Block number="2" title="Tipos de alumnos históricos" icon={Users} tone="violet" className="h-full">
+          <Block number="2" title="Tipos de alumnos históricos" icon={Users} tone="violet" className="h-full" onOpen={() => irA('tipos')} actionLabel="Ver clasificación de alumnos">
             <div className="grid gap-3">
               <SubCard icon={UserCheck} title="A. Alumnos invictos" tone="green">
                 Alumno que no ha reprobado ninguna unidad didáctica en toda su trayectoria.
@@ -274,7 +358,18 @@ export function EnrollmentFlowDiagram() {
         </div>
 
         <div className="xl:col-span-2">
-          <section className="flex h-full flex-col overflow-hidden rounded-2xl border-2 border-sky-200 bg-white shadow-glass">
+          <section
+            onClick={() => irA('boleta')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                irA('boleta');
+              }
+            }}
+            className="flex h-full flex-col overflow-hidden rounded-2xl border-2 border-sky-200 dark:border-sky-500/30 bg-white dark:bg-slate-900 shadow-glass cursor-pointer hover:-translate-y-1 hover:border-sky-500 hover:shadow-xl transition-all group"
+          >
             <header className="flex items-center gap-2.5 bg-sky-700 px-4 py-3 text-white">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20">
                 <QrCode className="h-4 w-4" />
@@ -291,6 +386,10 @@ export function EnrollmentFlowDiagram() {
                   'La secretaría escanea para validar y archivar el registro.',
                 ]}
               />
+              <div className="mt-auto pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] font-bold text-sky-600 dark:text-sky-400">
+                <span>Validar QR</span>
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+              </div>
             </div>
           </section>
         </div>
@@ -301,7 +400,7 @@ export function EnrollmentFlowDiagram() {
       </div>
 
       <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-2">
-        <Block number="3" title="Determinación del ciclo y cursos" icon={CalendarDays} tone="blue">
+        <Block number="3" title="Determinación del ciclo y cursos" icon={CalendarDays} tone="blue" onOpen={() => irA('determinacion')} actionLabel="Calcular propuesta de cursos">
           <div className="flex items-start gap-2.5 rounded-lg bg-sky-50 px-3 py-2.5">
             <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
             <p className="text-xs font-semibold text-sky-900">
@@ -327,7 +426,7 @@ export function EnrollmentFlowDiagram() {
           </div>
         </Block>
 
-        <Block number="4" title="Tipos de alumnos especiales" icon={Sparkles} tone="orange">
+        <Block number="4" title="Tipos de alumnos especiales" icon={Sparkles} tone="orange" onOpen={() => irA('especiales')} actionLabel="Evaluar casuísticas especiales">
           <div className="grid gap-3">
             <div>
               <SubCard icon={RefreshCw} title="Reingresante" tone="orange" meta="4 condiciones">
@@ -393,13 +492,24 @@ export function EnrollmentFlowDiagram() {
 
       <div className="mt-2 grid grid-cols-1 items-stretch gap-4 xl:grid-cols-12">
         <div className="xl:col-span-5">
-          <Restricciones />
+          <Restricciones onOpen={() => irA('restricciones')} />
         </div>
         <div className="hidden items-center xl:col-span-1 xl:flex">
           <FlowRight label=" Valida" />
         </div>
         <div className="xl:col-span-6">
-          <section className="flex h-full flex-col overflow-hidden rounded-2xl border-2 border-slate-800 bg-white shadow-glass">
+          <section
+            onClick={() => irA('resultado')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                irA('resultado');
+              }
+            }}
+            className="flex h-full flex-col overflow-hidden rounded-2xl border-2 border-slate-800 dark:border-emerald-500/40 bg-white dark:bg-slate-900 shadow-glass cursor-pointer hover:-translate-y-1 hover:border-emerald-500 hover:shadow-xl transition-all group"
+          >
             <header className="flex items-center gap-3 bg-emerald-600 px-5 py-3.5 text-white">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/20">
                 <CheckCircle2 className="h-4 w-4" />
@@ -421,6 +531,10 @@ export function EnrollmentFlowDiagram() {
                   'Se actualiza el historial académico y el avance de créditos del alumno.',
                 ]}
               />
+              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                <span>Abrir Resultado y Consolidación</span>
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+              </div>
             </div>
           </section>
         </div>

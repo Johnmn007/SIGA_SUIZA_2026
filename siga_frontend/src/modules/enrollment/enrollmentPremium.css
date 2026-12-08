@@ -638,3 +638,98 @@
     box-shadow: none !important;
   }
 }
+
+/* ---------- Modo Oscuro (:root.dark) ---------- */
+:root.dark .sma-page {
+  background:
+    radial-gradient(900px 380px at 8% -6%, rgba(56, 189, 248, 0.08), transparent 62%),
+    radial-gradient(760px 420px at 100% 8%, rgba(59, 130, 246, 0.1), transparent 60%),
+    linear-gradient(180deg, #0b1220 0%, #0f172a 45%, #0b1220 100%);
+}
+
+:root.dark .sma-tabs {
+  background: #111c33;
+  border-color: #1e293b;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+:root.dark .sma-tab {
+  color: #cbd5e1;
+}
+:root.dark .sma-tab-icon {
+  color: #38bdf8;
+}
+:root.dark .sma-tab:hover:not(.sma-tab--active) {
+  background: rgba(56, 189, 248, 0.12);
+  color: #e0f2fe;
+}
+:root.dark .sma-tab:hover:not(.sma-tab--active) .sma-tab-icon {
+  color: #7dd3fc;
+}
+
+:root.dark .sma-info {
+  background: linear-gradient(135deg, #111c33 0%, #152238 60%, #172554 100%);
+  border-color: #1e3a5f;
+  border-left-color: #38bdf8;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+}
+:root.dark .sma-info-title {
+  color: #f1f5f9;
+}
+:root.dark .sma-info-text {
+  color: #94a3b8;
+}
+:root.dark .sma-info-text b {
+  color: #7dd3fc;
+}
+:root.dark .sma-info-chip {
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.3);
+}
+:root.dark .sma-info-extra {
+  border-top-color: #1e3a5f;
+}
+:root.dark .sma-info-rule {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: #1e3a5f;
+  color: #cbd5e1;
+}
+:root.dark .sma-info-rule svg {
+  color: #38bdf8;
+}
+
+:root.dark .sma-form {
+  background: linear-gradient(180deg, #111c33 0%, #0f172a 100%);
+  border-color: #1e293b;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+}
+:root.dark .sma-field-label {
+  color: #94a3b8;
+}
+:root.dark .sma-field-icon {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.3);
+}
+:root.dark .sma-form .input-field {
+  background: #0b1220;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+:root.dark .sma-file-input {
+  color: #cbd5e1;
+}
+:root.dark .sma-file-input::file-selector-button {
+  background: #172554;
+  border-color: #1d4ed8;
+  color: #bae6fd;
+}
+:root.dark .sma-btn--ghost {
+  background: #0f172a;
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+:root.dark .sma-btn--ghost:hover:not(:disabled) {
+  background: #172554;
+}

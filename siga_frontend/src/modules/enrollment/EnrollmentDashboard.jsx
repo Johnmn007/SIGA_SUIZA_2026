@@ -217,7 +217,11 @@ export function EnrollmentDashboard() {
 
       <div className="sma-content">
       {view === 'diagram' ? (
-        <EnrollmentFlowDiagram />
+        <EnrollmentFlowDiagram
+          onNavigateTab={(tabId) => setView(tabId)}
+          students={students}
+          periodoActual={periodoActual}
+        />
       ) : view === 'admision' ? (
         <AdmissionPanel />
       ) : view === 'tipos' ? (

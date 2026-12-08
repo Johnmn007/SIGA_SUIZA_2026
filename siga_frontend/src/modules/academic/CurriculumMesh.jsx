@@ -2,13 +2,16 @@ import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { apiClient } from '../../core/api/client';
 import { useToast } from '../../core/ui/ToastContext';
-import { ArrowLeft, X, Plus, Trash2, BookOpen, Clock, Layers, Sparkles, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, X, Plus, Trash2, BookOpen, Clock, Layers, Sparkles, CheckCircle2, ChevronRight, Info } from 'lucide-react';
+import { SideDrawer } from '../../shared/ui';
 
 export function CurriculumMesh({ programId, onBack }) {
   const toast = useToast();
   const [malla, setMalla] = useState([]);
   const [program, setProgram] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [selectedCycle, setSelectedCycle] = useState(null);
+  const [selectedUnit, setSelectedUnit] = useState(null);
   
   // Modals state
   const [showAddModule, setShowAddModule] = useState(false);
@@ -208,13 +211,36 @@ export function CurriculumMesh({ programId, onBack }) {
 
   const totalUnidades = malla.reduce((acc, m) => acc + (m.unidades?.length || 0), 0);
 
+  const cycleSummary = (() => {
+    const map = new Map();
+    malla.forEach((mod) => {
+      const key = String(mod.periodo || 'S/C');
+      const existing = map.get(key) || { periodo: key, modules: 0, units: 0, credits: 0 };
+      const units = mod.unidades || [];
+      existing.modules += 1;
+      existing.units += units.length;
+      existing.credits += units.reduce((acc, u) => acc + (Number(u.creditos) || 0), 0);
+      map.set(key, existing);
+    });
+    const romanOrder = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8 };
+    return Array.from(map.values()).sort((a, b) => {
+      const na = romanOrder[a.periodo.toUpperCase()] ?? Number(a.periodo) ?? 99;
+      const nb = romanOrder[b.periodo.toUpperCase()] ?? Number(b.periodo) ?? 99;
+      return na - nb;
+    });
+  })();
+
+  const visibleMalla = selectedCycle
+    ? malla.filter((m) => String(m.periodo || 'S/C') === String(selectedCycle))
+    : malla;
+
   return (
     <div className="animate-fade-in space-y-6">
       {/* Header Estilo Linear */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-slate-200/80">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-line">
         <div className="flex items-center gap-3">
           <button
-            className="p-2 rounded-xl text-slate-500 hover:text-slate-900 bg-white hover:bg-slate-50 transition-colors border border-slate-200 shadow-sm cursor-pointer"
+            className="p-2 rounded-xl text-slate-500 hover:text-slate-text bg-surface hover:bg-slate-light transition-colors border border-line shadow-sm cursor-pointer"
             onClick={onBack}
             aria-label="Volver"
           >
@@ -223,10 +249,10 @@ export function CurriculumMesh({ programId, onBack }) {
           
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-bold text-2xl text-slate-900 tracking-tight">
+              <h3 className="font-bold text-2xl text-slate-text tracking-tight">
                 {program?.nombre}
               </h3>
-              <span className="font-mono text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md uppercase">
+              <span className="font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border border-line px-2 py-0.5 rounded-md uppercase">
                 {program?.codigo}
               </span>
             </div>
@@ -236,32 +262,103 @@ export function CurriculumMesh({ programId, onBack }) {
               <span>•</span>
               <span>{totalUnidades} Unidades Didácticas</span>
               <span>•</span>
-              <span className="font-semibold text-slate-700">{totalCreditos} Créditos Acumulados</span>
+              <span className="font-semibold text-slate-700 dark:text-slate-200">{totalCreditos} Créditos Acumulados</span>
             </p>
           </div>
         </div>
 
         <button 
           onClick={openAddModule}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs shadow-sm hover:shadow transition-all cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white font-medium text-xs shadow-sm hover:shadow transition-all cursor-pointer"
         >
           <Plus size={15} />
           <span>Nuevo Módulo / Ciclo</span>
         </button>
       </div>
 
+      {/* Interactive Cycle Flow Strip */}
+      {cycleSummary.length > 0 && (
+        <section
+          aria-label="Flujo curricular por ciclos"
+          className="bg-surface rounded-2xl border border-line p-4 shadow-xs space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Layers size={15} className="text-primary dark:text-sky-400" />
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                Ruta Curricular Interactiva
+              </span>
+              <span className="text-[11px] text-slate-400">
+                · Selecciona un ciclo para enfocar sus unidades o haz clic en cualquier unidad didáctica
+              </span>
+            </div>
+            {selectedCycle && (
+              <button
+                type="button"
+                onClick={() => setSelectedCycle(null)}
+                className="text-xs font-semibold text-primary dark:text-sky-400 hover:underline cursor-pointer"
+              >
+                Ver todos los ciclos ({malla.length})
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedCycle(null)}
+              className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                selectedCycle === null
+                  ? 'bg-primary text-white border-primary shadow-xs'
+                  : 'bg-slate-light text-slate-600 dark:text-slate-300 border-line hover:border-primary/50'
+              }`}
+            >
+              Todos ({totalCreditos} CR)
+            </button>
+
+            {cycleSummary.map((c, idx) => {
+              const isSelected = String(selectedCycle) === String(c.periodo);
+              return (
+                <div key={c.periodo} className="flex items-center gap-1.5">
+                  {idx > 0 && <ChevronRight size={14} className="text-slate-300 dark:text-slate-600 shrink-0" />}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCycle(isSelected ? null : c.periodo)}
+                    className={`px-3 py-2 rounded-xl text-left border transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-primary/10 dark:bg-sky-500/15 border-primary dark:border-sky-400 text-primary dark:text-sky-300 shadow-xs'
+                        : 'bg-slate-light/70 border-line hover:border-primary/40 text-slate-text'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold">Ciclo {c.periodo}</span>
+                      <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 tabular-data">
+                        {c.credits} CR
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-slate-400 mt-0.5 tabular-data">
+                      {c.modules} mód · {c.units} UD
+                    </p>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Grid of Modules */}
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {malla.map((modulo) => {
+        {visibleMalla.map((modulo) => {
           const modCreditos = (modulo.unidades || []).reduce((acc, u) => acc + (Number(u.creditos) || 0), 0);
           return (
             <div 
               key={modulo.id} 
-              className="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all duration-200 p-5 flex flex-col justify-between h-full"
+              className="bg-surface rounded-2xl border border-line shadow-sm hover:shadow-md transition-all duration-200 p-5 flex flex-col justify-between h-full"
             >
               <div>
                 {/* Module Header */}
-                <div className="flex justify-between items-start gap-3 mb-4 pb-3 border-b border-slate-100">
+                <div className="flex justify-between items-start gap-3 mb-4 pb-3 border-b border-line">
                   <div>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 mb-1.5">
                       Ciclo {modulo.periodo}
@@ -293,11 +390,20 @@ export function CurriculumMesh({ programId, onBack }) {
                     modulo.unidades.map(u => (
                       <div
                         key={u.id}
-                        className="p-3 bg-slate-50/70 hover:bg-slate-50 border border-slate-200/60 rounded-xl text-xs flex justify-between items-center group transition-colors"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => setSelectedUnit({ unit: u, modulo })}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setSelectedUnit({ unit: u, modulo });
+                          }
+                        }}
+                        className="p-3 bg-slate-light/70 hover:bg-primary/5 dark:hover:bg-sky-500/10 border border-line hover:border-primary/40 rounded-xl text-xs flex justify-between items-center group transition-colors cursor-pointer"
                       >
                         <div className="flex-1 pr-2">
-                          <span className="font-semibold text-slate-800 block text-xs leading-snug">{u.nombre}</span>
-                          <div className="flex items-center gap-2 text-[10px] text-slate-400 mt-1">
+                          <span className="font-semibold text-slate-text block text-xs leading-snug">{u.nombre}</span>
+                          <div className="flex items-center gap-2 text-[10px] text-slate-400 mt-1 tabular-data">
                             <span>T: {u.horas_teoria || 0}h</span>
                             <span>•</span>
                             <span>P: {u.horas_practica || 0}h</span>
@@ -305,12 +411,15 @@ export function CurriculumMesh({ programId, onBack }) {
                         </div>
                         
                         <div className="flex items-center gap-2 flex-shrink-0">
-                          <span className="font-mono text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-md">
+                          <span className="font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-md tabular-data">
                             {u.creditos} CR
                           </span>
                           <button
-                            onClick={() => handleDeleteUnit(u.id, u.nombre)}
-                            className="opacity-0 group-hover:opacity-100 p-1 text-slate-300 hover:text-red-500 rounded transition-opacity"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteUnit(u.id, u.nombre);
+                            }}
+                            className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-red-500 rounded transition-opacity cursor-pointer"
                             title="Eliminar unidad"
                           >
                             <Trash2 size={13} />
@@ -505,6 +614,86 @@ export function CurriculumMesh({ programId, onBack }) {
           </div>
         </div>
       )}
+
+      {/* SideDrawer: Inspector de Unidad Didáctica */}
+      <SideDrawer
+        isOpen={Boolean(selectedUnit)}
+        onClose={() => setSelectedUnit(null)}
+        title={selectedUnit?.unit?.nombre || 'Unidad Didáctica'}
+        subtitle={
+          selectedUnit
+            ? `Ciclo ${selectedUnit.modulo?.periodo || '-'} · ${selectedUnit.modulo?.nombre || ''}`
+            : ''
+        }
+        size="sm"
+      >
+        {selectedUnit && (() => {
+          const { unit, modulo } = selectedUnit;
+          const horasT = Number(unit.horas_teoria) || 0;
+          const horasP = Number(unit.horas_practica) || 0;
+          const horasTot = horasT + horasP;
+          const creditos = Number(unit.creditos) || 0;
+          const sharePct = totalCreditos > 0 ? Math.round((creditos / totalCreditos) * 1000) / 10 : 0;
+          const currentIdx = cycleSummary.findIndex((c) => String(c.periodo) === String(modulo?.periodo));
+          const nextCycle = currentIdx >= 0 && currentIdx + 1 < cycleSummary.length ? cycleSummary[currentIdx + 1] : null;
+
+          return (
+            <div className="space-y-5">
+              <div className="grid grid-cols-3 gap-3">
+                <div className="p-3 rounded-xl bg-slate-light border border-line text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Créditos</p>
+                  <p className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-data mt-1">
+                    {creditos}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-light border border-line text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Horas Totales</p>
+                  <p className="text-xl font-extrabold text-slate-text tabular-data mt-1">{horasTot}h</p>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-light border border-line text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Peso Malla</p>
+                  <p className="text-xl font-extrabold text-primary dark:text-sky-400 tabular-data mt-1">
+                    {sharePct}%
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-slate-light/70 border border-line space-y-2.5 text-xs">
+                <div className="flex items-center gap-2 font-bold text-slate-text">
+                  <Clock size={14} className="text-primary dark:text-sky-400" />
+                  <span>Distribución Semanal / Periodo</span>
+                </div>
+                <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                  <span>Horas de Teoría</span>
+                  <span className="font-mono font-semibold text-slate-text tabular-data">{horasT} h</span>
+                </div>
+                <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                  <span>Horas de Práctica</span>
+                  <span className="font-mono font-semibold text-slate-text tabular-data">{horasP} h</span>
+                </div>
+                <div className="flex justify-between text-slate-500 dark:text-slate-400 pt-2 border-t border-line">
+                  <span>Módulo formativo</span>
+                  <span className="font-semibold text-slate-text text-right">{modulo?.nombre}</span>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl border border-line bg-surface space-y-2 text-xs">
+                <div className="flex items-center gap-2 font-bold text-slate-text">
+                  <Info size={14} className="text-primary dark:text-sky-400" />
+                  <span>Progresión en el Plan de Estudios</span>
+                </div>
+                <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Forma parte del <strong>Ciclo {modulo?.periodo}</strong> del programa{' '}
+                  <strong>{program?.nombre}</strong>.
+                  {nextCycle
+                    ? ` Al completar este ciclo (${cycleSummary[currentIdx]?.credits || 0} CR), el estudiante avanza hacia Ciclo ${nextCycle.periodo} (${nextCycle.units} unidades · ${nextCycle.credits} CR).`
+                    : ' Pertenece al tramo terminal de la malla curricular.'}
+                </p>
+              </div>
+            </div>
+          );
+        })()}
+      </SideDrawer>
     </div>
   );
 }
