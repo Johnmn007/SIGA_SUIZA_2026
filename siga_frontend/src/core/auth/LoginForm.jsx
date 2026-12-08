@@ -1,14 +1,27 @@
 import { useState } from 'react';
 import { useAuth } from './useAuth';
-import { GraduationCap, Users, ClipboardList, MonitorSmartphone, Mail, Lock, Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react';
+import { useTheme } from '../../app/providers/ThemeProvider';
+import {
+  GraduationCap,
+  Users,
+  Workflow,
+  MonitorSmartphone,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  ArrowRight,
+  Sun,
+  Moon,
+} from 'lucide-react';
 
 export function LoginForm() {
   const { login } = useAuth();
-  // TEMPORAL (pedido del equipo mientras se desarrolla): cuenta admin precargada para entrar rápido.
-  // QUITAR antes de entregar el sistema: el sitio es público y cualquiera entraría como Super Admin.
+  const { resolvedTheme, toggleTheme } = useTheme();
   const [form, setForm] = useState({
-    email: 'admin@siga.edu',
-    password: 'admin123',
+    email: '',
+    password: '',
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -19,69 +32,87 @@ export function LoginForm() {
     setLoading(true);
     setError('');
 
-    // Al copiar/pegar o con el autocompletado se cuelan espacios o una mayúscula inicial,
-    // y el servidor compara exacto: se limpian antes de enviar.
     const result = await login(form.email.trim().toLowerCase(), form.password.trim());
-
     if (!result.success) {
       setError(result.error);
     }
-
     setLoading(false);
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="glass-panel overflow-hidden max-w-5xl w-full flex flex-col lg:flex-row shadow-glass-lg">
-        {/* Left Side: Marca institucional */}
-        <div className="hidden lg:flex lg:w-5/12 flex-col justify-center p-12 text-white bg-gradient-to-br from-primary-dark via-primary to-secondary">
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center">
-              <GraduationCap className="w-8 h-8" />
+    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
+      <div className="glass-panel overflow-hidden max-w-5xl w-full flex flex-col lg:flex-row shadow-2xl">
+        {/* Panel de Identidad IESTP Suiza + Geometría Kené */}
+        <div className="relative lg:w-5/12 flex flex-col justify-between p-7 sm:p-10 lg:p-12 text-white bg-gradient-to-br from-[#001F58] via-[#003388] to-[#0284C7] kene-texture overflow-hidden">
+          <div className="relative z-10">
+            <div className="flex items-center gap-3.5 mb-6 lg:mb-8">
+              <div className="w-12 h-12 lg:w-14 lg:h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0">
+                <GraduationCap className="w-7 h-7 lg:w-8 lg:h-8 text-sky-200" />
+              </div>
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.2em] text-sky-200/90 font-bold">
+                  Pucallpa · Ucayali
+                </p>
+                <h1 className="text-2xl lg:text-3xl font-extrabold tracking-tight leading-tight">
+                  IESTP Suiza
+                </h1>
+              </div>
             </div>
-            <div>
-              <p className="text-xs uppercase tracking-widest text-blue-100/80 font-semibold">Instituto de Educación Superior</p>
-              <h1 className="text-3xl font-extrabold tracking-tight leading-tight">IESTP Suiza</h1>
+
+            <h2 className="text-lg lg:text-2xl font-bold mb-2.5 leading-snug">
+              Ecosistema Académico 360°
+            </h2>
+            <p className="text-blue-100/90 text-xs sm:text-sm leading-relaxed mb-6 lg:mb-8">
+              Gestión curricular MINEDU, flujos interactivos de matrícula, control de actas, caja QR y portal estudiantil móvil.
+            </p>
+
+            <div className="hidden lg:space-y-3 lg:block">
+              {[
+                { icon: Workflow, label: 'Flujos Visuales Interactivos de Matrícula y Malla' },
+                { icon: Users, label: 'Gestión Académica, Docente y Tesorería QR' },
+                { icon: MonitorSmartphone, label: 'Experiencia Dual: Escritorio Pro y Móvil Estudiantil' },
+              ].map((feature) => {
+                const FeatureIcon = feature.icon;
+                return (
+                  <div
+                    key={feature.label}
+                    className="flex items-center gap-3 bg-white/10 p-3 rounded-xl backdrop-blur-xs border border-white/15"
+                  >
+                    <FeatureIcon className="w-4 h-4 text-sky-200 shrink-0" />
+                    <span className="font-medium text-xs leading-snug">{feature.label}</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          <h4 className="text-xl font-medium mb-3 leading-relaxed drop-shadow-sm">
-            Tu aliado en la gestión académica institucional.
-          </h4>
-          <p className="text-blue-100/90 font-light mb-10 text-sm">
-            Control modular, escalable y diseñado para el futuro de la educación técnica.
-          </p>
-
-          <div className="space-y-4">
-            {[
-              { icon: Users, label: '11 Carreras Profesionales' },
-              { icon: ClipboardList, label: 'Control de Matrícula y Notas' },
-              { icon: MonitorSmartphone, label: 'Gestión Académica Integrada' },
-            ].map((feature) => {
-              const FeatureIcon = feature.icon;
-              return (
-                <div key={feature.label} className="flex items-center space-x-3 bg-white/10 p-3.5 rounded-xl backdrop-blur-sm border border-white/10">
-                  <FeatureIcon className="w-5 h-5 text-blue-100 shrink-0" />
-                  <span className="font-medium text-sm">{feature.label}</span>
-                </div>
-              );
-            })}
-          </div>
-
-          <p className="mt-auto pt-10 text-xs text-blue-200/70">
-            Sistema Integrado de Gestión Académica · v1.1 MVP
+          <p className="relative z-10 hidden lg:block mt-8 text-[11px] text-blue-100/75 font-medium">
+            SIGA · Sistema Integrado de Gestión Académica · v2.0
           </p>
         </div>
 
-        {/* Right Side: Formulario */}
-        <div className="w-full lg:w-7/12 p-8 md:p-12 lg:p-14 bg-white">
-          <div className="mb-10">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-soft text-primary-dark text-xs font-semibold mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
-              Acceso al sistema
+        {/* Panel de Acceso */}
+        <div className="w-full lg:w-7/12 p-7 sm:p-10 lg:p-14 bg-surface text-slate-text relative">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={resolvedTheme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            className="absolute top-5 right-5 p-2.5 rounded-xl border border-line bg-slate-light text-slate-600 dark:text-slate-300 hover:text-primary transition-colors cursor-pointer"
+          >
+            {resolvedTheme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+
+          <div className="mb-8 max-w-md mx-auto">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-soft text-primary text-xs font-bold mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+              Acceso Institucional
             </span>
-            <h2 className="text-3xl font-bold text-slate-text tracking-tight">Iniciar Sesión</h2>
-            <p className="text-slate-500 mt-2">Bienvenido al ecosistema SIGA del IESTP Suiza</p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Iniciar Sesión
+            </h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5">
+              Ingresa con tu correo institucional y contraseña.
+            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="max-w-md mx-auto space-y-5">
@@ -125,7 +156,7 @@ export function LoginForm() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy transition-colors p-1 rounded-lg"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary transition-colors p-1 rounded-lg cursor-pointer"
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -134,32 +165,38 @@ export function LoginForm() {
             </div>
 
             {error && (
-              <div className="bg-red-50 text-red-600 p-3.5 rounded-lg text-sm border border-red-100 flex items-start gap-2.5 animate-fade-in">
+              <div className="bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 p-3.5 rounded-xl text-sm border border-red-200 dark:border-red-400/30 flex items-start gap-2.5 animate-fade-in">
                 <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
 
-            <button type="submit" className="btn-primary w-full mt-2" disabled={loading}>
+            <button
+              type="submit"
+              className="btn-primary w-full mt-2 flex items-center justify-center gap-2"
+              disabled={loading}
+            >
               {loading ? (
                 <>
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Ingresando...
+                  <span>Ingresando...</span>
                 </>
               ) : (
                 <>
-                <div className='flex items-center gap-2 justify-center'><ArrowRight size={18}  />  Ingresar al Sistema</div>
-                  
+                  <span>Ingresar al Sistema</span>
+                  <ArrowRight size={18} />
                 </>
               )}
             </button>
           </form>
 
-          <div className="text-center mt-8">
-            <span className="text-slate-500 text-sm">¿Problemas con tu cuenta? </span>
-            <a href="#" className="text-sm font-semibold text-primary hover:text-primary-dark transition-colors">
-              Contacta a Soporte
-            </a>
+          <div className="text-center mt-8 max-w-md mx-auto">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              ¿Olvidaste tu acceso o eres nuevo ingresante?{' '}
+              <span className="font-semibold text-primary">
+                Solicita habilitación en Secretaría o Soporte TI.
+              </span>
+            </p>
           </div>
         </div>
       </div>
