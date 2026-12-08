@@ -328,13 +328,13 @@ export function AppShell({ children, currentView, onNavigate }) {
             ref={sidebarRef}
             data-sidebar
             className={`hidden lg:flex flex-col shrink-0 transition-all duration-200 no-print ${
-              sidebarCollapsed ? 'w-[68px]' : 'w-60'
+              sidebarCollapsed ? 'w-[72px]' : 'w-64'
             }`}
           >
-            <div className="glass-card p-2.5 sticky top-18 flex flex-col gap-2.5">
+            <div className="glass-card p-3 sticky top-18 flex flex-col gap-3">
               <div className="flex items-center justify-between px-2 pt-1">
                 {!sidebarCollapsed && (
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                     Navegación
                   </span>
                 )}
@@ -353,7 +353,7 @@ export function AppShell({ children, currentView, onNavigate }) {
                 {groupedNav.map(([groupName, items]) => (
                   <div key={groupName} className="space-y-1">
                     {!sidebarCollapsed && (
-                      <p className="px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         {groupName}
                       </p>
                     )}
@@ -366,7 +366,7 @@ export function AppShell({ children, currentView, onNavigate }) {
                           type="button"
                           onClick={() => handleSelectNav(item)}
                           title={sidebarCollapsed ? item.label : undefined}
-                          className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all cursor-pointer ${
                             sidebarCollapsed ? 'justify-center' : 'text-left'
                           } ${
                             active
@@ -374,7 +374,7 @@ export function AppShell({ children, currentView, onNavigate }) {
                               : 'text-slate-600 dark:text-slate-300 hover:bg-slate-light hover:text-primary'
                           }`}
                         >
-                          <Icon size={16} className="shrink-0" />
+                          <Icon size={17} className="shrink-0" />
                           {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                         </button>
                       );
@@ -414,7 +414,7 @@ export function AppShell({ children, currentView, onNavigate }) {
             <div className="space-y-4">
               {groupedNav.map(([groupName, items]) => (
                 <div key={groupName} className="space-y-1">
-                  <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="px-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {groupName}
                   </p>
                   {items.map((item) => {
@@ -425,13 +425,13 @@ export function AppShell({ children, currentView, onNavigate }) {
                         key={item.id}
                         type="button"
                         onClick={() => handleSelectNav(item)}
-                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer ${
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold cursor-pointer ${
                           active
                             ? 'bg-gradient-to-r from-[#0044B2] to-[#002D7A] text-white'
                             : 'text-slate-600 dark:text-slate-300 hover:bg-slate-light'
                         }`}
                       >
-                        <Icon size={17} />
+                        <Icon size={18} />
                         <span>{item.label}</span>
                       </button>
                     );
