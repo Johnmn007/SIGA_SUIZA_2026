@@ -69,7 +69,7 @@ export const NAV_ITEMS = [
   {
     id: 'validacion_incorporaciones',
     path: '/validacion-incorporaciones',
-    label: 'Validación Secret. Acad. / Dir.',
+    label: 'Secretaría Académica',
     group: 'Gestión Académica',
     icon: ShieldCheck,
     roles: ['superadmin', 'admin', 'secretaria_academica', 'director'],

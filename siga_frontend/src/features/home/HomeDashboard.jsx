@@ -309,7 +309,7 @@ export function HomeDashboard({ onNavigate }) {
                 />
                 {roles.includes('secretaria_academica') && (
                   <KpiCard
-                    label="Validación Secret. Acad."
+                    label="Secretaría Académica"
                     value={pendientesValidacion}
                     hint="Expedientes especiales esperando tu visto bueno"
                     icon={ShieldCheck}
@@ -454,7 +454,7 @@ export function HomeDashboard({ onNavigate }) {
                 >
                   <div>
                     <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                      Validación Secret. Acad. / Dir. ({pendientesValidacion})
+                      Secretaría Académica ({pendientesValidacion})
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Fiscalización de históricos, traslados y convalidaciones

@@ -1318,7 +1318,7 @@ export function StudentMaster() {
                   onClick={() => setShowBandejaDrawer(true)}
                 >
                   <History size={18} className="shrink-0" />
-                  <span className="whitespace-nowrap">Bandeja Secretaría / Validación</span>
+                  <span className="whitespace-nowrap">Secretaría Académica</span>
                 </button>
               </>
             )}
