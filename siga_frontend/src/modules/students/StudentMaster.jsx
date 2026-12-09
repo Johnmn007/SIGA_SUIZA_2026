@@ -1270,63 +1270,66 @@ export function StudentMaster() {
         <div className="absolute inset-0 bg-gradient-to-r from-primary-dark/85 via-primary-dark/65 to-primary/55 pointer-events-none"></div>
         <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
         <div className="absolute -bottom-16 -left-6 w-48 h-48 rounded-full bg-secondary/30 blur-3xl pointer-events-none"></div>
-        <div className="relative flex flex-col md:flex-row justify-between items-start md:items-center gap-5">
-          <div className="flex items-start gap-4 min-w-0">
-            <img
-              src={logoSuiza}
-              alt="Logo IESTP Suiza"
-              className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_3px_10px_rgba(255,255,255,0.25)] flex-shrink-0"
-            />
-            <div className="min-w-0">
-              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
-                Registro de Estudiantes
-              </h3>
-              <p className="text-white/80 text-sm mt-1">Censo Institucional y Registro Maestro de Identidad</p>
-              <div className="flex flex-wrap items-center gap-2 mt-3">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm">
-                  <Users size={13} /> {students.length} registrados
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm">
-                  <CheckCircle2 size={13} /> Maestro de Datos
-                </span>
+        <div className="relative flex flex-col gap-4">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div className="flex items-center gap-4 min-w-0">
+              <img
+                src={logoSuiza}
+                alt="Logo IESTP Suiza"
+                className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_3px_10px_rgba(255,255,255,0.25)] flex-shrink-0"
+              />
+              <div className="min-w-0">
+                <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+                  Registro de Estudiantes
+                </h3>
+                <p className="text-white/80 text-sm mt-1">Censo Institucional y Registro Maestro de Identidad</p>
               </div>
             </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm whitespace-nowrap">
+                <Users size={13} /> {students.length} registrados
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm whitespace-nowrap">
+                <CheckCircle2 size={13} /> Maestro de Datos
+              </span>
+            </div>
           </div>
-          <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 w-full md:w-auto">
+
+          <div className="flex flex-col sm:flex-row flex-wrap xl:flex-nowrap items-stretch sm:items-center justify-end gap-2 pt-3 border-t border-white/15 w-full">
             {['superadmin', 'admin'].includes(userRole) && (
               <button
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 border border-white/30 text-white font-semibold text-sm backdrop-blur-sm hover:bg-white/25 active:scale-[0.98] transition-all duration-200 min-h-[44px] w-full sm:w-auto cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 border border-white/30 text-white font-semibold text-xs sm:text-[13px] backdrop-blur-sm hover:bg-white/25 active:scale-[0.98] transition-all duration-200 min-h-[40px] w-full sm:w-auto cursor-pointer whitespace-nowrap"
                 onClick={handleSincronizar}
               >
-                <CloudDownload size={18} className="shrink-0" />
-                <span className="whitespace-nowrap">Sincronizar desde Admisión</span>
+                <CloudDownload size={16} className="shrink-0" />
+                <span>Sincronizar desde Admisión</span>
               </button>
             )}
             {['superadmin', 'admin', 'secretaria_academica', 'secretaria_programa'].includes(userRole) && (
               <>
                 <button
                   type="button"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-black/15 hover:bg-amber-300 active:scale-[0.98] transition-all duration-200 min-h-[44px] w-full sm:w-auto cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs sm:text-[13px] shadow-lg shadow-black/15 hover:bg-amber-300 active:scale-[0.98] transition-all duration-200 min-h-[40px] w-full sm:w-auto cursor-pointer whitespace-nowrap"
                   onClick={() => {
                     setSubsanarExpediente(null);
                     setShowSpecialModal(true);
                   }}
                 >
-                  <ShieldCheck size={18} className="shrink-0" />
-                  <span className="whitespace-nowrap">Incorporación Especial / Históricos</span>
+                  <ShieldCheck size={16} className="shrink-0" />
+                  <span>Incorporación Especial / Históricos</span>
                 </button>
                 <button
                   type="button"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 border border-white/30 text-white font-semibold text-sm backdrop-blur-sm hover:bg-white/25 active:scale-[0.98] transition-all duration-200 min-h-[44px] w-full sm:w-auto cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 border border-white/30 text-white font-semibold text-xs sm:text-[13px] backdrop-blur-sm hover:bg-white/25 active:scale-[0.98] transition-all duration-200 min-h-[40px] w-full sm:w-auto cursor-pointer whitespace-nowrap"
                   onClick={() => setShowBandejaDrawer(true)}
                 >
-                  <History size={18} className="shrink-0" />
-                  <span className="whitespace-nowrap">Secretaría Académica</span>
+                  <History size={16} className="shrink-0" />
+                  <span>Secretaría Académica</span>
                 </button>
               </>
             )}
             <button
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-primary font-bold text-sm shadow-lg shadow-black/10 hover:bg-primary-soft active:scale-[0.98] transition-all duration-200 min-h-[44px] w-full sm:w-auto cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-primary font-bold text-xs sm:text-[13px] shadow-lg shadow-black/10 hover:bg-primary-soft active:scale-[0.98] transition-all duration-200 min-h-[40px] w-full sm:w-auto cursor-pointer whitespace-nowrap"
               onClick={() => {
                 setForm(createEmptyStudentForm(defaultProgramaId()));
                 setWizardStep(1);
@@ -1336,7 +1339,7 @@ export function StudentMaster() {
                 generarCodigoUnico();
               }}
             >
-              <Plus size={18} className="shrink-0" />
+              <Plus size={16} className="shrink-0" />
               <span>Registrar Estudiante</span>
             </button>
           </div>
