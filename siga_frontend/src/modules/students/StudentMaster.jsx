@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, Fragment } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../../core/auth/useAuth';
-import { API_BASE } from '../../core/api/client';
+import { API_BASE, apiClient } from '../../core/api/client';
 import { usePrograms } from '../../core/api/usePrograms';
 import { filtrarEstudiantes } from '../../core/studentSearch';
 import { useToast } from '../../core/ui/ToastContext';
@@ -9,9 +9,11 @@ import { useConfirm } from '../../core/ui/ConfirmModal';
 import techBg from '../../assets/tech-bg.jpg';
 import { EditStudentModal } from './EditStudentModal';
 import { StudentDetail } from './StudentDetail';
+import { SpecialIncorporationModal } from './SpecialIncorporationModal';
 import { ProtectedImage } from './ProtectedImage';
+import { SideDrawer, StatusPill } from '../../shared/ui';
 import { DEPARTAMENTOS, getProvincias, getDistritos } from './ubigeoPeru';
-import { GraduationCap, Search, CloudDownload, Plus, Users, Pencil, ChevronRight, ChevronLeft, ChevronDown, Check, LayoutGrid, Info, X, Mail, Phone, MapPin, CheckCircle2, FileCheck2, UserPlus, Sparkles, Camera, Trash2, AlertTriangle, Eye, CreditCard } from 'lucide-react';
+import { GraduationCap, Search, CloudDownload, Plus, Users, Pencil, ChevronRight, ChevronLeft, ChevronDown, Check, LayoutGrid, Info, X, Mail, Phone, MapPin, CheckCircle2, FileCheck2, UserPlus, Sparkles, Camera, Trash2, AlertTriangle, Eye, CreditCard, History, ShieldCheck } from 'lucide-react';
 
 // Puente entre sectores: Línea con puntitos unida a cada extremo con degradé dinámico según el estado
 const SectorBridge = ({ fromStepId, currentStep }) => {
@@ -441,7 +443,7 @@ function useProgramasCatalogo() {
     if (porApellidos !== 0) return porApellidos;
     return String(a.nombres ?? '').localeCompare(String(b.nombres ?? ''), 'es', { sensitivity: 'base' });
   };
-  return { PROGRAMAS, PROGRAMAS_OPTIONS, getProgramaLabel, compareStudents };
+  return { programas, PROGRAMAS, PROGRAMAS_OPTIONS, getProgramaLabel, compareStudents };
 }
 
 function ProgramaFilter({ programas: PROGRAMAS, value, onChange }) {
@@ -528,7 +530,7 @@ export function StudentMaster() {
   const { user } = useAuth();
   const toast = useToast();
   const confirmar = useConfirm(); // los avisos (toast) no tienen confirmación; se usa el modal
-  const { PROGRAMAS, PROGRAMAS_OPTIONS, getProgramaLabel, compareStudents } = useProgramasCatalogo();
+  const { programas: rawProgramas, PROGRAMAS, PROGRAMAS_OPTIONS, getProgramaLabel, compareStudents } = useProgramasCatalogo();
   const userRoles = user?.roles ? user.roles.map(r => typeof r === 'string' ? r : r.nombre || r.name) : [];
   const primaryRole = user?.is_superuser ? 'superadmin' : (userRoles.length > 0 ? userRoles[0] : (user?.role || 'invitado'));
   const userRole = primaryRole;
@@ -536,6 +538,11 @@ export function StudentMaster() {
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
+  const [showSpecialModal, setShowSpecialModal] = useState(false);
+  const [subsanarExpediente, setSubsanarExpediente] = useState(null);
+  const [trazaStudent, setTrazaStudent] = useState(null);
+  const [trazaData, setTrazaData] = useState(null);
+  const [loadingTraza, setLoadingTraza] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
   const [wizardStep, setWizardStep] = useState(1);
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -1280,18 +1287,31 @@ export function StudentMaster() {
               </div>
             </div>
           </div>
-          <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 w-full md:w-auto">
             {['superadmin', 'admin'].includes(userRole) && (
               <button
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white/15 border border-white/30 text-white font-semibold text-sm backdrop-blur-sm hover:bg-white/25 active:scale-[0.98] transition-all duration-200 min-h-[44px] w-full sm:w-auto"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 border border-white/30 text-white font-semibold text-sm backdrop-blur-sm hover:bg-white/25 active:scale-[0.98] transition-all duration-200 min-h-[44px] w-full sm:w-auto cursor-pointer"
                 onClick={handleSincronizar}
               >
                 <CloudDownload size={18} className="shrink-0" />
                 <span className="whitespace-nowrap">Sincronizar desde Admisión</span>
               </button>
             )}
+            {['superadmin', 'admin', 'secretaria_academica', 'secretaria_programa'].includes(userRole) && (
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-black/15 hover:bg-amber-300 active:scale-[0.98] transition-all duration-200 min-h-[44px] w-full sm:w-auto cursor-pointer"
+                onClick={() => {
+                  setSubsanarExpediente(null);
+                  setShowSpecialModal(true);
+                }}
+              >
+                <ShieldCheck size={18} className="shrink-0" />
+                <span className="whitespace-nowrap">Incorporación Especial / Históricos</span>
+              </button>
+            )}
             <button
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-primary font-bold text-sm shadow-lg shadow-black/10 hover:bg-primary-soft active:scale-[0.98] transition-all duration-200 min-h-[44px] w-full sm:w-auto"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-primary font-bold text-sm shadow-lg shadow-black/10 hover:bg-primary-soft active:scale-[0.98] transition-all duration-200 min-h-[44px] w-full sm:w-auto cursor-pointer"
               onClick={() => {
                 setForm(createEmptyStudentForm(defaultProgramaId()));
                 setWizardStep(1);
@@ -1549,6 +1569,27 @@ export function StudentMaster() {
                         <div className="flex items-center justify-end gap-2">
                           <button
                             type="button"
+                            onClick={async () => {
+                              setTrazaStudent(s);
+                              setTrazaData(null);
+                              setLoadingTraza(true);
+                              try {
+                                const res = await apiClient.request(`/api/mod-gestion-academica/estudiantes/${s.id}/trazabilidad`);
+                                setTrazaData(res);
+                              } catch (err) {
+                                toast.error(err.message || 'No se pudo cargar la trazabilidad.');
+                              } finally {
+                                setLoadingTraza(false);
+                              }
+                            }}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-all shadow-xs cursor-pointer"
+                            title="Ver Trazabilidad Académica e Incorporaciones"
+                          >
+                            <History size={13} />
+                            <span>Trazabilidad</span>
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => setSelectedStudent(s)}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold text-primary bg-primary/10 hover:bg-primary hover:text-white transition-all shadow-xs"
                             title="Ver Ficha Institucional y Expediente"
@@ -1769,6 +1810,124 @@ export function StudentMaster() {
           onClose={() => setSelectedStudent(null)}
         />
       )}
+
+      <SpecialIncorporationModal
+        isOpen={showSpecialModal}
+        onClose={() => {
+          setShowSpecialModal(false);
+          setSubsanarExpediente(null);
+        }}
+        onSuccess={() => {
+          setShowSpecialModal(false);
+          setSubsanarExpediente(null);
+          handleSearch(searchTerm);
+        }}
+        programas={rawProgramas}
+        existingStudents={students}
+        initialExpediente={subsanarExpediente}
+        defaultProgramaId={defaultProgramaId()}
+      />
+
+      <SideDrawer
+        isOpen={Boolean(trazaStudent)}
+        onClose={() => setTrazaStudent(null)}
+        title="Trazabilidad del Estudiante"
+        subtitle={trazaStudent ? `${trazaStudent.apellidos}, ${trazaStudent.nombres} · DNI ${trazaStudent.dni}` : ''}
+        size="lg"
+      >
+        {loadingTraza ? (
+          <p className="py-10 text-center text-xs text-slate-400">Cargando línea de tiempo académica...</p>
+        ) : trazaData ? (
+          <div className="space-y-5 text-xs">
+            <div className="p-4 rounded-xl bg-slate-light border border-line grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <p className="text-[10px] uppercase font-bold text-slate-400">Estado Actual</p>
+                <p className="font-extrabold text-slate-text mt-0.5 uppercase">{trazaData.estudiante?.estado_academico}</p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase font-bold text-slate-400">Modalidad</p>
+                <p className="font-bold text-slate-text mt-0.5">{trazaData.estudiante?.modalidad_admision}</p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase font-bold text-slate-400">Ciclo Vigente</p>
+                <p className="font-extrabold text-primary mt-0.5">Ciclo {trazaData.estudiante?.ciclo_actual || 1}</p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase font-bold text-slate-400">Matrículas</p>
+                <p className="font-extrabold text-slate-text mt-0.5">{(trazaData.matriculas || []).length}</p>
+              </div>
+            </div>
+
+            <div>
+              <h5 className="font-bold uppercase tracking-wider text-slate-500 mb-2">
+                Expedientes de Incorporación y Validación Multi-Despacho
+              </h5>
+              {(trazaData.expedientes_incorporacion || []).length === 0 ? (
+                <p className="text-slate-400 italic">El estudiante ingresó por flujo ordinario sin expediente especial.</p>
+              ) : (
+                <div className="space-y-3">
+                  {trazaData.expedientes_incorporacion.map((exp) => (
+                    <div key={exp.id} className="p-4 rounded-xl border border-line bg-surface space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-extrabold text-primary">
+                          EXP #{exp.id} · {exp.tipo_etiqueta}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <StatusPill tone={exp.estado === 'aprobado' ? 'success' : exp.estado === 'observado' ? 'warning' : 'primary'} dot>
+                            {exp.estado}
+                          </StatusPill>
+                          {exp.estado === 'observado' && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSubsanarExpediente({ ...exp, estudiante: trazaData.estudiante });
+                                setTrazaStudent(null);
+                                setShowSpecialModal(true);
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-bold cursor-pointer"
+                            >
+                              Subsanar
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <p className="text-slate-500">
+                        <b>Resolución:</b> {exp.numero_resolucion || '—'} · <b>Procedencia:</b> {exp.institucion_origen || 'IESTP Suiza'} · <b>UD cargadas:</b> {(exp.detalles || []).length}
+                      </p>
+                      <div className="space-y-1.5 pt-2 border-t border-line">
+                        {(exp.trazabilidad || []).map((t, idx) => (
+                          <div key={idx} className="flex items-center justify-between text-[11px] bg-slate-light/70 px-2.5 py-1.5 rounded-lg">
+                            <span><b>{t.accion?.toUpperCase()}</b> · {t.usuario_nombre} ({t.rol}): {t.comentario}</span>
+                            <span className="font-mono text-slate-400 shrink-0 ml-2">{String(t.fecha || '').slice(0, 16).replace('T', ' ')}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {(trazaData.matriculas || []).length > 0 && (
+              <div>
+                <h5 className="font-bold uppercase tracking-wider text-slate-500 mb-2">
+                  Matrículas Posteriores en SIGA
+                </h5>
+                <div className="space-y-1.5">
+                  {trazaData.matriculas.map((m) => (
+                    <div key={m.id} className="p-2.5 rounded-xl border border-line bg-slate-light/60 flex items-center justify-between">
+                      <span><b>{m.periodo_codigo || `Periodo #${m.periodo_id}`}</b> · Ciclo {m.ciclo || '—'} ({m.casuistica || 'Regular'})</span>
+                      <span className="font-mono text-[11px] font-bold">{m.estado_matricula}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="py-10 text-center text-xs text-slate-400">Sin datos de trazabilidad.</p>
+        )}
+      </SideDrawer>
     </div>
   );
 }

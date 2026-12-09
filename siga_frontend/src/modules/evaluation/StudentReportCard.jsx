@@ -722,6 +722,7 @@ export function StudentReportCard() {
     cursos_periodo = [],
     resumen = {},
     observaciones,
+    trazabilidad_incorporacion = null,
     ciclos = []
   } = (data || {});
 
@@ -1197,6 +1198,26 @@ export function StudentReportCard() {
         )}
       </section>
 
+      {/* TRAZABILIDAD DE INCORPORACIÓN ESPECIAL (solo si existe) */}
+      {trazabilidad_incorporacion && (
+        <div className={`mb-5 boletin-section bg-white border rounded-xl overflow-hidden ${oficial ? 'border-slate-300 shadow' : 'border-blue-200 shadow-card-lg'}`}>
+          <div className={`flex flex-wrap items-center justify-between gap-2 px-5 py-3 ${oficial ? 'bg-slate-50 border-b border-slate-200' : 'bg-gradient-to-r from-blue-50 to-sky-50 border-b border-blue-200'}`}>
+            <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-primary">
+              Trazabilidad de Incorporación ({String(trazabilidad_incorporacion.tipo_incorporacion || '').replace(/_/g, ' ')})
+            </p>
+            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-white border border-blue-200 text-primary uppercase">
+              {trazabilidad_incorporacion.estado}
+            </span>
+          </div>
+          <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-slate-700">
+            <div><span className="text-[10px] text-slate-400 uppercase font-bold block">Documento / Resolución</span><b>{trazabilidad_incorporacion.numero_resolucion || 'Regularización institucional'}</b></div>
+            <div><span className="text-[10px] text-slate-400 uppercase font-bold block">Registrado por</span><b>{trazabilidad_incorporacion.registrado_por || '—'}</b></div>
+            <div><span className="text-[10px] text-slate-400 uppercase font-bold block">Validado Coordinación</span><b>{trazabilidad_incorporacion.validado_coord || 'Pendiente'}</b></div>
+            <div><span className="text-[10px] text-slate-400 uppercase font-bold block">Validado Sec. Acad. / Dir.</span><b>{[trazabilidad_incorporacion.validado_sec, trazabilidad_incorporacion.validado_dir].filter(Boolean).join(' · ') || 'Pendiente'}</b></div>
+          </div>
+        </div>
+      )}
+
       {/* OBSERVACIONES (solo si existen) */}
       {observaciones && (
         <div className={`mb-5 boletin-section bg-white border rounded-xl overflow-hidden ${oficial ? 'border-slate-300 shadow' : 'border-amber-200 shadow-card-lg'}`}>
@@ -1291,7 +1312,7 @@ function DetalleUnidad({ u, cicloTitulo, oficial, getNotaChip, getBadgeColor }) 
     { label: 'Tipo de modalidad', value: u.tipo ? String(u.tipo).replace(/-/g, ' ') : '—' },
     { label: 'Docente responsable', value: u.docente || 'Por asignar' },
     { label: 'Turno / Sección', value: (u.turno || u.seccion) ? `${u.turno || '—'} · Sección ${u.seccion || '—'}` : '—' },
-    { label: 'Periodo académico', value: u.periodo_codigo || '—' },
+    { label: 'Periodo / Origen', value: u.origen_etiqueta && u.origen_registro !== 'acta_regular' ? `${u.origen_etiqueta}${u.resolucion_origen ? ` (${u.resolucion_origen})` : ''}` : (u.periodo_codigo || '—') },
     { label: 'Estado registral', value: u.estado === 'no_cursado' ? 'Sin cursar' : u.estado },
   ];
 
@@ -1506,6 +1527,11 @@ function CicloCard({ ciclo, oficial, getNotaChip, getBadgeColor }) {
                       <span className="flex-1">
                         {u.nombre}
                         {u.codigo && <span className="ml-1.5 text-[9px] font-normal text-slate-400">{u.codigo}</span>}
+                        {u.origen_etiqueta && u.origen_registro && u.origen_registro !== 'acta_regular' && (
+                          <span className="ml-2 inline-block px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-[9px] font-bold text-primary">
+                            {u.origen_etiqueta}{u.resolucion_origen ? ` · ${u.resolucion_origen}` : ''}
+                          </span>
+                        )}
                       </span>
                     </span>
                   </td>

@@ -8,8 +8,9 @@ import { useConfirm } from '../../core/ui/ConfirmModal';
 import { CoordinatorReview } from './CoordinatorReview';
 import { CoordinatorTutorias } from './CoordinatorTutorias';
 import { CoordinatorActas } from './CoordinatorActas';
+import { IncorporacionesPanel } from './IncorporacionesPanel';
 import { ScheduleBuilder } from './ScheduleBuilder';
-import { GraduationCap, Calendar, BookOpen, ClipboardCheck, UserCog, Clock, X, ClipboardList, BarChart3, ExternalLink, Trash2, Download, Copy, AlertTriangle, KeyRound, FileCheck } from 'lucide-react';
+import { GraduationCap, Calendar, BookOpen, ClipboardCheck, UserCog, Clock, X, ClipboardList, BarChart3, ExternalLink, Trash2, Download, Copy, AlertTriangle, KeyRound, FileCheck, ShieldCheck } from 'lucide-react';
 import { AssignmentModal } from './AssignmentModal';
 import { exportarCargaLectivaExcel } from './lib/cargaLectivaExport';
 
@@ -546,6 +547,13 @@ export function CoordinatorAcademic() {
             >
               <FileCheck size={16} /> Control de Actas
             </button>
+            <button
+              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap flex items-center gap-2 ${activeTab === 'incorporaciones' ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'}`}
+              onClick={() => setActiveTab('incorporaciones')}
+              data-testid="tab-incorporaciones"
+            >
+              <ShieldCheck size={16} /> Expedientes Especiales
+            </button>
           </div>
 
           {loading ? (
@@ -834,6 +842,12 @@ export function CoordinatorAcademic() {
               programs={programs}
               periods={periods}
             />
+          )}
+
+          {!loading && activeTab === 'incorporaciones' && (
+            <div className="lg:col-span-3">
+              <IncorporacionesPanel scope="coordinador" />
+            </div>
           )}
         </>
       )}

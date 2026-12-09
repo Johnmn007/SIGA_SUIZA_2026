@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { apiClient } from '../../core/api/client';
-import { Plus, Eye, FileText, Repeat, GraduationCap } from 'lucide-react';
+import { Plus, Eye, FileText, Repeat, GraduationCap, ShieldCheck } from 'lucide-react';
 import { ConvalidacionesTab } from './ConvalidacionesTab';
 import { BecasTab } from './BecasTab';
 import { NuevaSolicitudModal } from './NuevaSolicitudModal';
+import { IncorporacionesPanel } from './IncorporacionesPanel';
 
 export function TramitesDashboard() {
   const [activeTab, setActiveTab] = useState('solicitudes');
@@ -88,8 +89,9 @@ export function TramitesDashboard() {
       </div>
 
       <div className="w-full">
-        <div className="flex border-b-0 space-x-1">
+        <div className="flex flex-wrap border-b-0 gap-1">
           {renderTabHeader('solicitudes', 'Trámites y Solicitudes', <FileText size={16} />)}
+          {renderTabHeader('incorporaciones', 'Validación Incorporaciones', <ShieldCheck size={16} />)}
           {renderTabHeader('convalidaciones', 'Convalidaciones', <Repeat size={16} />)}
           {renderTabHeader('becas', 'Becas y Beneficios', <GraduationCap size={16} />)}
         </div>
@@ -167,6 +169,8 @@ export function TramitesDashboard() {
               )}
             </div>
           )}
+
+          {activeTab === 'incorporaciones' && <IncorporacionesPanel scope="fiscalizacion" />}
 
           {activeTab === 'convalidaciones' && <ConvalidacionesTab />}
 
