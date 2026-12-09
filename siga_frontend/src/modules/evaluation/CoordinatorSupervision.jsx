@@ -6,6 +6,7 @@ import { useAuth } from '../../core/auth/useAuth';
 import { useToast } from '../../core/ui/ToastContext';
 import { GraduationCap, Calendar, X, FileSpreadsheet, SearchX, Eye } from 'lucide-react';
 import { buildActaHtml, imprimirActa } from './lib/actaOficial';
+import { ModuleHero } from '../../shared/ui';
 
 function useSafeToast() {
   try {
@@ -204,14 +205,13 @@ export function CoordinatorSupervision() {
 
   return (
     <div className="animate-fade-in space-y-6">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
-        <div>
-          <h3 className="text-3xl font-bold tracking-tight text-slate-text">
-            Supervisión de <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary-dark">Actas y Evaluación</span>
-          </h3>
-          <p className="text-slate-500 text-sm mt-1">Vista gerencial para Coordinadores de Programa y Secretaría</p>
-        </div>
-      </div>
+      <ModuleHero
+        eyebrow="Coordinación de Programa y Secretaría"
+        title="Supervisión de"
+        accent="Actas y Evaluación"
+        subtitle="Vista gerencial para Coordinadores de Programa y Secretaría sobre consolidación y cierre de actas"
+        icon={GraduationCap}
+      />
 
       {/* Contexto Operativo Informativo */}
       <div className="glass-card p-4 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between border-l-4 border-l-primary mb-6 bg-gradient-to-r from-white to-slate-50">

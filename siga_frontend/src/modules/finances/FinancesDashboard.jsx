@@ -43,6 +43,7 @@ import { ReceiptModal } from './ReceiptModal';
 import { AnnualStatementModal } from './AnnualStatementModal';
 import { TupaCatalogManager } from './TupaCatalogManager';
 import { exportLibroDiarioXlsx } from './lib/libroDiarioExport';
+import { ModuleHero } from '../../shared/ui';
 import { imprimirActaArqueo } from './lib/actaArqueo';
 import { getReceiptVerificationCode } from './lib/paymentUtils';
 import { tesoreriaApi, migrateLocalDataOnce } from './lib/tesoreriaApi';
@@ -402,54 +403,35 @@ export function FinancesDashboard() {
   return (
     <div className="animate-fade-in space-y-8 pb-12">
       
-      {/* 1. Bento Hero Banner con Aurora Glow & KPIs Financieros */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#071329] via-[#0A2552] to-[#00388F] text-white p-6 sm:p-8 shadow-2xl border border-blue-500/20">
-        {/* Luces Aurora */}
-        <div className="absolute -top-32 -left-32 w-80 h-80 bg-blue-500/25 rounded-full blur-3xl pointer-events-none animate-pulse-subtle" />
-        <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-1/4 right-1/4 w-72 h-72 bg-indigo-500/15 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-400/10 via-transparent to-transparent pointer-events-none" />
-
-        {/* Cabecera del Banner */}
-        <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 pb-6 border-b border-white/10">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-blue-100 mb-3">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
-              </span>
-              <span className="tracking-wide">IESTP SUIZA · TESORERÍA Y CAJA CENTRAL</span>
-              <span className="text-white/40">|</span>
-              <span className="text-emerald-300 font-bold">BASE OFICIAL: {students.length} ESTUDIANTES</span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white flex items-center gap-3">
-              <span>Caja, Pagos y Tesorería</span>
-              <Sparkles className="w-6 h-6 text-amber-300 animate-pulse hidden sm:inline-block" />
-            </h1>
-            <p className="text-blue-100/80 text-sm sm:text-base max-w-2xl mt-2 leading-relaxed">
-              Consulta inmediata de estudiantes por DNI, nombres completos, estado de cuenta anual y recaudación oficial de aranceles TUPA.
-            </p>
-          </div>
-
-          {/* Acciones Rápidas del Banner */}
-          <div className="flex flex-wrap items-center gap-3">
+      <ModuleHero
+        eyebrow="IESTP SUIZA · TESORERÍA Y CAJA CENTRAL"
+        eyebrowExtra={
+          <>
+            <span className="text-white/40">|</span>
+            <span className="text-emerald-300 font-bold">BASE OFICIAL: {students.length} ESTUDIANTES</span>
+          </>
+        }
+        title="Caja, Pagos y Tesorería"
+        subtitle="Consulta inmediata de estudiantes por DNI, nombres completos, estado de cuenta anual y recaudación oficial de aranceles TUPA."
+        icon={Wallet}
+        actions={
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               onClick={() => handleExportExcel()}
-              className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-semibold text-xs border border-white/20 shadow-sm hover:shadow-lg transition cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold text-xs border border-white/25 shadow-sm transition cursor-pointer"
             >
               <FileSpreadsheet size={16} className="text-emerald-300" />
               <span>Exportar Libro Diario</span>
             </button>
-            <div className="px-3.5 py-2.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold flex items-center gap-2">
+            <div className="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-bold flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>Caja Abierta: Turno Diurno</span>
             </div>
           </div>
-        </div>
-
+        }
+      >
         {/* Bento Grid: 4 KPIs Financieros en Vivo */}
-        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           
           {/* Card 1: Recaudación Acumulada */}
           <div className="group bg-white/10 hover:bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/15 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/30">
@@ -536,7 +518,7 @@ export function FinancesDashboard() {
           </div>
 
         </div>
-      </div>
+      </ModuleHero>
 
       {/* 2. Barra de Navegación de Pestañas */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2">

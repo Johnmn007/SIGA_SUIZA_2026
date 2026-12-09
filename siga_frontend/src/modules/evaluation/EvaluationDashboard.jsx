@@ -5,6 +5,7 @@ import { useToast } from '../../core/ui/ToastContext';
 import { DocentePlanning } from '../academic/DocentePlanning';
 import { useAuth } from '../../core/auth/useAuth';
 import { Save, GraduationCap, Calendar, BookOpen, ClipboardList, AlertTriangle, Target, FileText, Printer, X, CheckCircle2 } from 'lucide-react';
+import { ModuleHero } from '../../shared/ui';
 
 /**
  * Formatea una fecha a formato institucional DD/MM/AAAA.
@@ -392,65 +393,59 @@ export function EvaluationDashboard() {
 
   return (
     <div className="animate-fade-in space-y-6">
-      {/* Header Estilo Linear */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-slate-200/80">
-        <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-600 mb-2">
-            <ClipboardList className="w-3.5 h-3.5 text-primary" />
-            <span>Módulo de Evaluación y Calificaciones</span>
-            {isAdmin && (
-              <span className="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                Vista Administrador
-              </span>
-            )}
+      <ModuleHero
+        eyebrow="Módulo de Evaluación y Calificaciones"
+        eyebrowExtra={
+          isAdmin ? (
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30">
+              Vista Administrador
+            </span>
+          ) : null
+        }
+        title="Registro de Calificaciones"
+        subtitle="Ingreso y consolidación de promedios finales por unidad didáctica (Escala Vigesimal 0-20)."
+        icon={ClipboardList}
+        actions={
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button 
+              type="button"
+              onClick={() => setShowActaModal(true)}
+              disabled={!selectedUnit || students.length === 0}
+              className={`inline-flex items-center gap-1.5 py-2.5 px-3.5 rounded-xl font-semibold text-xs border backdrop-blur-sm transition-all ${
+                !selectedUnit || students.length === 0 
+                  ? 'border-white/15 text-white/40 bg-white/5 cursor-not-allowed' 
+                  : 'border-white/30 text-white bg-white/15 hover:bg-white/25 shadow-sm cursor-pointer'
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>{actaStatus?.acta_cerrada ? 'Acta oficial' : 'Vista previa del acta'}</span>
+            </button>
+
+            <button 
+              onClick={handleSaveGrades}
+              disabled={saving || !selectedUnit || students.length === 0 || isReadOnly}
+              title={isReadOnly ? (actaStatus?.motivo_bloqueo || 'Calificaciones en solo lectura') : 'Guardar Promedios'}
+              className={`inline-flex items-center gap-1.5 py-2.5 px-4 rounded-xl font-bold text-xs shadow-lg transition-all ${
+                saving || !selectedUnit || students.length === 0 || isReadOnly
+                  ? 'bg-white/20 text-white/50 border border-white/15 cursor-not-allowed' 
+                  : 'bg-white text-primary hover:bg-sky-50 shadow-black/15 cursor-pointer'
+              }`}
+            >
+              {saving ? (
+                <>
+                  <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
+                  <span>Guardando...</span>
+                </>
+              ) : (
+                <>
+                  <Save className="w-3.5 h-3.5" />
+                  <span>Guardar Promedios</span>
+                </>
+              )}
+            </button>
           </div>
-          <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900">
-            Registro de Calificaciones
-          </h2>
-          <p className="text-slate-500 text-sm mt-1">
-            Ingreso y consolidación de promedios finales por unidad didáctica (Escala Vigesimal 0-20).
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <button 
-            type="button"
-            onClick={() => setShowActaModal(true)}
-            disabled={!selectedUnit || students.length === 0}
-            className={`inline-flex items-center gap-1.5 py-2 px-3.5 rounded-xl font-medium text-xs border transition-all ${
-              !selectedUnit || students.length === 0 
-                ? 'border-slate-200 text-slate-300 bg-slate-50 cursor-not-allowed' 
-                : 'border-slate-200/90 text-slate-700 bg-white hover:bg-slate-50 shadow-sm cursor-pointer'
-            }`}
-          >
-            <FileText className="w-3.5 h-3.5 text-slate-500" />
-            <span>{actaStatus?.acta_cerrada ? 'Acta oficial' : 'Vista previa del acta'}</span>
-          </button>
-
-          <button 
-            onClick={handleSaveGrades}
-            disabled={saving || !selectedUnit || students.length === 0 || isReadOnly}
-            title={isReadOnly ? (actaStatus?.motivo_bloqueo || 'Calificaciones en solo lectura') : 'Guardar Promedios'}
-            className={`inline-flex items-center gap-1.5 py-2 px-4 rounded-xl font-medium text-xs shadow-sm transition-all ${
-              saving || !selectedUnit || students.length === 0 || isReadOnly
-                ? 'bg-slate-200 text-slate-400 cursor-not-allowed' 
-                : 'bg-slate-900 hover:bg-slate-800 text-white cursor-pointer'
-            }`}
-          >
-            {saving ? (
-              <>
-                <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                <span>Guardando...</span>
-              </>
-            ) : (
-              <>
-                <Save className="w-3.5 h-3.5" />
-                <span>Guardar Promedios</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Segmented Control Tabs */}
       <div className="inline-flex p-1 bg-slate-100/90 rounded-xl border border-slate-200/80 gap-1">

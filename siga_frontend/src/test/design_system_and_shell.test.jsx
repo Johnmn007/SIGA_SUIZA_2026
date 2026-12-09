@@ -13,6 +13,7 @@ import {
 import { EnrollmentFlowDiagram } from '../modules/enrollment/EnrollmentFlowDiagram';
 import { StudentPortal } from '../features/student-portal/StudentPortal';
 import { AppRoutes } from '../App';
+import { ModuleHero } from '../shared/ui';
 
 const mockUseAuth = vi.fn();
 const mockRequest = vi.fn();
@@ -220,5 +221,30 @@ describe('Design System 2.0, Navegación y Flujo Interactivo', () => {
       expect(screen.getByText(/Portal Estudiantil 360°/i)).toBeInTheDocument();
     });
     expect(screen.queryByTestId('enrollment-page')).not.toBeInTheDocument();
+  });
+
+  it('ModuleHero normaliza encabezados con logo, kene-texture y capas tech-bg en todas las secciones', () => {
+    const { container } = render(
+      <ModuleHero eyebrow="Sección Test" title="Título Normalizado" subtitle="Subtítulo" />
+    );
+
+    const header = container.querySelector('header');
+    expect(header.className).toContain('kene-texture');
+    expect(screen.getByAltText('Logo IESTP Suiza')).toBeInTheDocument();
+    expect(header.innerHTML).toContain('background-image');
+
+    const moduleFiles = [
+      '../modules/academic/CoordinatorAcademic.jsx',
+      '../modules/evaluation/EvaluationDashboard.jsx',
+      '../modules/evaluation/CoordinatorSupervision.jsx',
+      '../modules/academic/TramitesDashboard.jsx',
+      '../modules/admin/AdminDashboard.jsx',
+      '../modules/academic/AcademicDashboard.jsx',
+      '../modules/finances/FinancesDashboard.jsx',
+    ];
+    for (const rel of moduleFiles) {
+      const src = fs.readFileSync(path.resolve(__dirname, rel), 'utf8');
+      expect(src).toContain('<ModuleHero');
+    }
   });
 });

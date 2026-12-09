@@ -7,6 +7,7 @@ import { filtrarEstudiantes } from '../../core/studentSearch';
 import { useToast } from '../../core/ui/ToastContext';
 import { useConfirm } from '../../core/ui/ConfirmModal';
 import techBg from '../../assets/tech-bg.jpg';
+import techPattern from '../../assets/tech-bg.svg';
 import logoSuiza from '../../assets/logo_suiza_n.png';
 import { EditStudentModal } from './EditStudentModal';
 import { StudentDetail } from './StudentDetail';
@@ -1262,27 +1263,35 @@ export function StudentMaster() {
 
   return (
     <div className="animate-fade-in lg:flex lg:flex-col lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-primary-dark to-secondary p-5 sm:p-6 mb-6 shadow-xl shadow-primary/25 lg:shrink-0">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#071329] via-[#0A2552] to-[#00388F] p-5 sm:p-6 mb-6 shadow-xl shadow-primary/20 border border-blue-400/20 kene-texture lg:shrink-0">
         <div
-          className="absolute inset-0 bg-cover bg-center pointer-events-none"
+          className="absolute inset-0 bg-cover bg-center opacity-35 pointer-events-none"
           style={{ backgroundImage: `url(${techBg})` }}
         ></div>
-        <div className="absolute inset-0 bg-gradient-to-r from-primary-dark/85 via-primary-dark/65 to-primary/55 pointer-events-none"></div>
-        <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-        <div className="absolute -bottom-16 -left-6 w-48 h-48 rounded-full bg-secondary/30 blur-3xl pointer-events-none"></div>
-        <div className="relative flex flex-col gap-4">
+        <div className="absolute inset-0 bg-gradient-to-r from-[#071329]/88 via-[#0A2552]/70 to-[#00388F]/45 pointer-events-none"></div>
+        <div
+          className="absolute inset-0 bg-cover bg-right opacity-20 pointer-events-none"
+          style={{ backgroundImage: `url(${techPattern})` }}
+        ></div>
+        <div className="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-blue-500/20 blur-3xl pointer-events-none"></div>
+        <div className="absolute -bottom-28 -right-24 w-80 h-80 rounded-full bg-cyan-400/20 blur-3xl pointer-events-none"></div>
+        <div className="relative z-10 flex flex-col gap-4">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div className="flex items-center gap-4 min-w-0">
               <img
                 src={logoSuiza}
                 alt="Logo IESTP Suiza"
-                className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_3px_10px_rgba(255,255,255,0.25)] flex-shrink-0"
+                className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_3px_10px_rgba(255,255,255,0.28)] flex-shrink-0"
               />
               <div className="min-w-0">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[10px] font-bold uppercase tracking-[0.14em] text-sky-200 mb-1.5">
+                  <Users size={12} className="text-sky-300 shrink-0" />
+                  <span>IESTP Suiza · Registro Maestro</span>
+                </div>
                 <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
-                  Registro de Estudiantes
+                  Registro de <span className="text-sky-300">Estudiantes</span>
                 </h3>
-                <p className="text-white/80 text-sm mt-1">Censo Institucional y Registro Maestro de Identidad</p>
+                <p className="text-blue-100/85 text-sm mt-1">Censo Institucional y Registro Maestro de Identidad</p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">

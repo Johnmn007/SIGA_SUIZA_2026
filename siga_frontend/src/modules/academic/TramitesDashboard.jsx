@@ -5,6 +5,7 @@ import { ConvalidacionesTab } from './ConvalidacionesTab';
 import { BecasTab } from './BecasTab';
 import { NuevaSolicitudModal } from './NuevaSolicitudModal';
 import { IncorporacionesPanel } from './IncorporacionesPanel';
+import { ModuleHero } from '../../shared/ui';
 
 export function TramitesDashboard() {
   const [activeTab, setActiveTab] = useState('solicitudes');
@@ -79,14 +80,13 @@ export function TramitesDashboard() {
 
   return (
     <div className="animate-fade-in space-y-6">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
-        <div>
-          <h3 className="text-3xl font-bold tracking-tight text-slate-text">
-            Gestión de <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-orange-500">Trámites y Casuísticas</span>
-          </h3>
-          <p className="text-slate-500 text-sm mt-1">Administración TUPA, Convalidaciones, Becas y Resoluciones</p>
-        </div>
-      </div>
+      <ModuleHero
+        eyebrow="Atención Estudiantil y TUPA"
+        title="Gestión de"
+        accent="Trámites y Casuísticas"
+        subtitle="Administración TUPA, Convalidaciones, Becas y Resoluciones"
+        icon={FileText}
+      />
 
       <div className="w-full">
         <div className="flex flex-wrap border-b-0 gap-1">

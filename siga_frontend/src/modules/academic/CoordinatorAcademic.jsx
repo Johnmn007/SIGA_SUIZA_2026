@@ -13,6 +13,7 @@ import { ScheduleBuilder } from './ScheduleBuilder';
 import { GraduationCap, Calendar, BookOpen, ClipboardCheck, UserCog, Clock, X, ClipboardList, BarChart3, ExternalLink, Trash2, Download, Copy, AlertTriangle, KeyRound, FileCheck, ShieldCheck } from 'lucide-react';
 import { AssignmentModal } from './AssignmentModal';
 import { exportarCargaLectivaExcel } from './lib/cargaLectivaExport';
+import { ModuleHero } from '../../shared/ui';
 
 function useSafeToast() {
   try {
@@ -408,27 +409,25 @@ export function CoordinatorAcademic() {
         isOverloaded={cargaLectiva.filter(c => c.docente_id === parseInt(cargaForm.docente_id)).length >= 4}
       />
 
-      <div className="glass-panel p-6 mb-8 flex justify-between items-center bg-gradient-to-r from-primary-soft to-primary-soft/40">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-text">
-            Coordinación Académica
-          </h2>
-          <p className="text-slate-500 text-sm mt-1">
-            Gestión de Carga Lectiva y Horarios del Programa de Estudios
-          </p>
-        </div>
-        <div>
+      <ModuleHero
+        eyebrow="IESTP Suiza · Coordinación de Programa"
+        title="Coordinación"
+        accent="Académica"
+        subtitle="Gestión de Carga Lectiva y Horarios del Programa de Estudios"
+        icon={GraduationCap}
+        className="mb-8"
+        actions={
           <button
             type="button"
             onClick={openPasswordModal}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-primary hover:bg-slate-50 text-xs font-bold shadow-sm transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 border border-white/25 text-white hover:bg-white/25 text-xs font-bold backdrop-blur-sm shadow-sm transition-all cursor-pointer"
             title="Configuración de seguridad y cambio de contraseña"
           >
-            <KeyRound size={15} className="text-primary" />
+            <KeyRound size={15} className="text-sky-200" />
             <span>Seguridad / Clave</span>
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Contexto Operativo Informativo */}
       <div className="glass-card p-4 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between border-l-4 border-l-primary mb-8 bg-gradient-to-r from-white to-slate-50">

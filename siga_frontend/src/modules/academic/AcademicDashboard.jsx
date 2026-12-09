@@ -5,6 +5,7 @@ import { useToast } from '../../core/ui/ToastContext';
 import { CurriculumMesh } from './CurriculumMesh';
 import { PeriodManager } from './PeriodManager';
 import { CareerCarousel } from './CareerCarousel';
+import { ModuleHero } from '../../shared/ui';
 import { 
   Rocket, 
   BookOpen, 
@@ -570,58 +571,39 @@ export function AcademicDashboard() {
 
   return (
     <div className="animate-fade-in space-y-8">
-      {/* Bento Grid Hero Banner with Aurora Glow & KPI Metrics */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#071329] via-[#0A2552] to-[#00388F] text-white p-6 sm:p-8 shadow-2xl border border-blue-500/20">
-        {/* Aurora Glow effects */}
-        <div className="absolute -top-32 -left-32 w-80 h-80 bg-blue-500/25 rounded-full blur-3xl pointer-events-none animate-pulse-subtle" />
-        <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-1/4 right-1/4 w-72 h-72 bg-indigo-500/15 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-400/10 via-transparent to-transparent pointer-events-none" />
-
-        {/* Top Header Content */}
-        <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 pb-6 border-b border-white/10">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-blue-100 mb-3">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
-              </span>
-              <span className="tracking-wide">IESTP SUIZA · GESTIÓN ACADÉMICA CENTRAL</span>
-              <span className="text-white/40">|</span>
-              <span className="text-emerald-300 font-bold">MALLAS 2026 VIGENTES</span>
-            </div>
-            
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white flex items-center gap-3">
-              <span>Programas de Estudio</span>
-              <Sparkles className="w-6 h-6 text-amber-300 animate-pulse hidden sm:inline-block" />
-            </h1>
-            <p className="text-blue-100/80 text-sm sm:text-base max-w-2xl mt-2 leading-relaxed">
-              Catálogo oficial de carreras profesionales técnicas, planes formativos modulares y periodos lectivos acreditados bajo lineamientos del MINEDU.
-            </p>
-          </div>
-
-          {/* Action Buttons */}
+      <ModuleHero
+        eyebrow="IESTP SUIZA · GESTIÓN ACADÉMICA CENTRAL"
+        eyebrowExtra={
+          <>
+            <span className="text-white/40">|</span>
+            <span className="text-emerald-300 font-bold">MALLAS 2026 VIGENTES</span>
+          </>
+        }
+        title="Programas de Estudio"
+        subtitle="Catálogo oficial de carreras profesionales técnicas, planes formativos modulares y periodos lectivos acreditados bajo lineamientos del MINEDU."
+        icon={GraduationCap}
+        actions={
           <div className="flex flex-wrap items-center gap-3">
-            <button 
-              className="inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-2xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer border border-blue-400/30"
+            <button
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 active:scale-[0.98] transition-all duration-200 cursor-pointer border border-blue-400/30"
               onClick={() => { setCreateError(''); setShowCreateModal(true); }}
             >
-              <Plus size={18} className="stroke-[2.5]" />
+              <Plus size={17} className="stroke-[2.5]" />
               <span>Crear Nuevo Programa</span>
             </button>
 
-            <button 
-              className="inline-flex items-center justify-center gap-2.5 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-semibold text-sm border border-white/20 shadow-sm hover:shadow-lg hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 cursor-pointer"
+            <button
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold text-xs sm:text-sm border border-white/25 shadow-sm transition-all duration-200 cursor-pointer"
               onClick={() => setShowImportModal(true)}
             >
-              <Rocket size={17} className="text-cyan-300" />
+              <Rocket size={16} className="text-cyan-300" />
               <span>Importar Plan MINEDU</span>
             </button>
           </div>
-        </div>
-
+        }
+      >
         {/* Bento Grid: 4 Metric KPI Cards */}
-        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Card 1: Carreras */}
           <div className="group bg-white/10 hover:bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/15 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/30">
             <div className="flex items-center justify-between mb-3">
@@ -706,7 +688,7 @@ export function AcademicDashboard() {
             </p>
           </div>
         </div>
-      </div>
+      </ModuleHero>
 
       {/* Main Grid: Left Periods Sidebar, Right Programs Explorer */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">

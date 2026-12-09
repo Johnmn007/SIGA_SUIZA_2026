@@ -6,6 +6,7 @@ import { AuditLogs } from './AuditLogs';
 import { StaffManagement } from './StaffManagement';
 import { AdmissionModule } from './AdmissionModule';
 import { Lock, Info, Grid, Users, UserCog, GraduationCap, FileText, Settings, LayoutDashboard, HeartPulse, ShieldCheck, AlertTriangle, ClipboardCheck, ArrowRight } from 'lucide-react';
+import { ModuleHero } from '../../shared/ui';
 
 export function AdminDashboard({ onNavigate }) {
   const { user, permissions } = useAuth();
@@ -308,23 +309,24 @@ export function AdminDashboard({ onNavigate }) {
   ];
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-extrabold text-slate-text tracking-tight mb-1">
-            Panel de <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary-light">Administración</span>
-          </h1>
-          <p className="text-slate-500">Gestión centralizada del sistema, módulos y usuarios</p>
-        </div>
-        <div className="mt-4 md:mt-0 flex items-center space-x-3 bg-white/60 px-4 py-2 rounded-full shadow-sm border border-slate-100">
-          <div className="flex items-center">
-            <span className="w-2.5 h-2.5 rounded-full bg-green-500 mr-2 animate-pulse"></span>
-            <span className="text-sm font-bold text-slate-700 capitalize">{systemStatus?.environment || 'N/A'}</span>
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 animate-fade-in">
+      <ModuleHero
+        eyebrow="Gobierno TI · Microservicios"
+        title="Panel de"
+        accent="Administración"
+        subtitle="Gestión centralizada del sistema, módulos y usuarios"
+        icon={Settings}
+        actions={
+          <div className="flex items-center space-x-3 bg-white/15 backdrop-blur-md px-4 py-2 rounded-full border border-white/25 text-white">
+            <div className="flex items-center">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 mr-2 animate-pulse"></span>
+              <span className="text-xs sm:text-sm font-bold capitalize">{systemStatus?.environment || 'N/A'}</span>
+            </div>
+            <div className="w-px h-4 bg-white/30"></div>
+            <span className="text-xs sm:text-sm text-sky-100 font-semibold">v{systemStatus?.core_version || 'N/A'}</span>
           </div>
-          <div className="w-px h-4 bg-slate-300"></div>
-          <span className="text-sm text-slate-500 font-medium">v{systemStatus?.core_version || 'N/A'}</span>
-        </div>
-      </div>
+        }
+      />
 
       {/* Modern Tabs */}
       <div className="mb-8">

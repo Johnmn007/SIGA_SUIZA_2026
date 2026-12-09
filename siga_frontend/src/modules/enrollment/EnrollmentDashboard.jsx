@@ -19,6 +19,8 @@ import { ResultadoPanel } from './ResultadoPanel';
 import ExtraordinaryEnrollmentModal from './ExtraordinaryEnrollmentModal';
 import { SectionInfoBlock } from './SectionInfoBlock';
 import logoSuiza from '../../assets/logo_suiza_n.png';
+import techBg from '../../assets/tech-bg.jpg';
+import techPattern from '../../assets/tech-bg.svg';
 import './enrollmentPremium.css';
 
 export function EnrollmentDashboard() {
@@ -158,7 +160,21 @@ export function EnrollmentDashboard() {
       </div>
 
       {/* Header institucional */}
-      <header className="sma-header">
+      <header className="sma-header kene-texture">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-35 pointer-events-none"
+          style={{ backgroundImage: `url(${techBg})` }}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-[#071329]/85 via-[#0A2552]/65 to-[#00388F]/40 pointer-events-none"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 bg-cover bg-right opacity-20 pointer-events-none"
+          style={{ backgroundImage: `url(${techPattern})` }}
+          aria-hidden="true"
+        />
         <div className="sma-header-deco" aria-hidden="true">
           <span className="sma-hd-glow" />
           <span className="sma-hd-bar sma-hd-bar--1" />
