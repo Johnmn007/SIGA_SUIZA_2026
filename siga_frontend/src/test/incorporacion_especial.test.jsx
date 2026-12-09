@@ -162,4 +162,43 @@ describe('Incorporación Especial y Bandeja de Fiscalización', () => {
       );
     });
   });
+
+  it('IncorporacionesPanel abre directamente en etapa Secretaría Académica cuando ingresa ese rol', async () => {
+    mockUseAuth.mockReturnValue({
+      user: { id: 40, full_name: 'Sec Acad', roles: ['secretaria_academica'] },
+    });
+
+    mockRequest.mockResolvedValue([
+      {
+        id: 56,
+        tipo_etiqueta: 'Regularización Histórica',
+        estado: 'en_revision_secretaria',
+        ciclo_destino: 2,
+        detalles: [],
+        trazabilidad: [],
+        estudiante: { id: 10, nombres: 'Elena', apellidos: 'Ríos', dni: '70112233', codigo_estudiante: '2025-11' },
+      },
+      {
+        id: 57,
+        tipo_etiqueta: 'Traslado Interno',
+        estado: 'en_revision_coordinacion',
+        ciclo_destino: 2,
+        detalles: [],
+        trazabilidad: [],
+        estudiante: { id: 11, nombres: 'Luis', apellidos: 'Paz', dni: '70112244', codigo_estudiante: '2025-12' },
+      },
+    ]);
+
+    const qc = new QueryClient();
+    render(
+      <QueryClientProvider client={qc}>
+        <IncorporacionesPanel scope="fiscalizacion" />
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Ríos, Elena/i)).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/Paz, Luis/i)).not.toBeInTheDocument();
+  });
 });

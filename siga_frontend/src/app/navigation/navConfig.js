@@ -9,6 +9,7 @@ import {
   LineChart,
   ScrollText,
   Settings,
+  ShieldCheck,
   Users,
 } from 'lucide-react';
 
@@ -64,6 +65,14 @@ export const NAV_ITEMS = [
     group: 'Gestión Académica',
     icon: ClipboardCheck,
     roles: ['superadmin', 'admin', 'coordinador_programa'],
+  },
+  {
+    id: 'validacion_incorporaciones',
+    path: '/validacion-incorporaciones',
+    label: 'Validación Secret. Acad. / Dir.',
+    group: 'Gestión Académica',
+    icon: ShieldCheck,
+    roles: ['superadmin', 'admin', 'secretaria_academica', 'director'],
   },
   {
     id: 'tramites',

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -32,9 +32,12 @@ export function IncorporacionesPanel({ scope = 'coordinador' }) {
 
   const [expedientes, setExpedientes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filtroEstado, setFiltroEstado] = useState(
-    scope === 'coordinador' ? 'en_revision_coordinacion' : 'todos'
-  );
+  const [filtroEstado, setFiltroEstado] = useState(() => {
+    if (scope === 'coordinador') return 'en_revision_coordinacion';
+    if (roles.includes('director') && !isAdmin) return 'en_revision_direccion';
+    if (roles.includes('secretaria_academica') && !isAdmin) return 'en_revision_secretaria';
+    return 'todos';
+  });
   const [selected, setSelected] = useState(null);
   const [comentario, setComentario] = useState('');
   const [processing, setProcessing] = useState(false);
@@ -42,8 +45,7 @@ export function IncorporacionesPanel({ scope = 'coordinador' }) {
   const cargar = useCallback(async () => {
     setLoading(true);
     try {
-      const qs = filtroEstado && filtroEstado !== 'todos' ? `?estado=${encodeURIComponent(filtroEstado)}` : '';
-      const data = await apiClient.request(`/api/mod-gestion-academica/incorporaciones/${qs}`);
+      const data = await apiClient.request('/api/mod-gestion-academica/incorporaciones/');
       setExpedientes(Array.isArray(data) ? data : []);
     } catch (e) {
       toast.error(e.message || 'No se pudieron cargar los expedientes.');
@@ -51,7 +53,28 @@ export function IncorporacionesPanel({ scope = 'coordinador' }) {
     } finally {
       setLoading(false);
     }
-  }, [filtroEstado, toast]);
+  }, [toast]);
+
+  const counts = useMemo(() => {
+    const c = {
+      todos: expedientes.length,
+      en_revision_coordinacion: 0,
+      en_revision_secretaria: 0,
+      en_revision_direccion: 0,
+      observado: 0,
+      aprobado: 0,
+      rechazado: 0,
+    };
+    expedientes.forEach((e) => {
+      if (e.estado in c) c[e.estado] += 1;
+    });
+    return c;
+  }, [expedientes]);
+
+  const filtrados = useMemo(
+    () => (filtroEstado === 'todos' ? expedientes : expedientes.filter((e) => e.estado === filtroEstado)),
+    [expedientes, filtroEstado]
+  );
 
   useEffect(() => {
     cargar();
@@ -117,25 +140,40 @@ export function IncorporacionesPanel({ scope = 'coordinador' }) {
           </div>
         </div>
 
-        <select
-          className="input-field w-56 text-xs font-semibold"
-          value={filtroEstado}
-          onChange={(e) => setFiltroEstado(e.target.value)}
-          aria-label="Filtrar expedientes por estado"
-        >
-          <option value="todos">Todos los estados</option>
-          <option value="en_revision_coordinacion">Pendiente Coordinación</option>
-          <option value="en_revision_secretaria">Pendiente Secretaría Acad.</option>
-          <option value="en_revision_direccion">Pendiente Dirección</option>
-          <option value="observado">Observados</option>
-          <option value="aprobado">Aprobados</option>
-          <option value="rechazado">Rechazados</option>
-        </select>
+        <div className="w-full flex flex-wrap gap-1.5 pt-1">
+          {[
+            { id: 'todos', label: 'Todos' },
+            { id: 'en_revision_coordinacion', label: '1. En Coordinación' },
+            { id: 'en_revision_secretaria', label: '2. En Secretaría Acad.' },
+            { id: 'en_revision_direccion', label: '3. En Dirección' },
+            { id: 'observado', label: 'Observados' },
+            { id: 'aprobado', label: 'Aprobados' },
+          ].map((pill) => {
+            const active = filtroEstado === pill.id;
+            return (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => setFiltroEstado(pill.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                  active
+                    ? 'bg-primary text-white border-primary shadow-xs'
+                    : 'bg-slate-light text-slate-600 dark:text-slate-300 border-line hover:border-primary/40'
+                }`}
+              >
+                <span>{pill.label}</span>
+                <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono tabular-data ${active ? 'bg-white/20 text-white' : 'bg-surface border border-line'}`}>
+                  {counts[pill.id] ?? 0}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {loading ? (
         <div className="py-12 text-center text-xs text-slate-400">Cargando expedientes...</div>
-      ) : expedientes.length === 0 ? (
+      ) : filtrados.length === 0 ? (
         <EmptyState
           icon={ClipboardCheck}
           title="Sin expedientes en esta bandeja"
@@ -143,7 +181,7 @@ export function IncorporacionesPanel({ scope = 'coordinador' }) {
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {expedientes.map((exp) => {
+          {filtrados.map((exp) => {
             const meta = ESTADO_META[exp.estado] || { label: exp.estado, tone: 'neutral' };
             const est = exp.estudiante || {};
             return (

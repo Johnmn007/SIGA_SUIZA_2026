@@ -10,6 +10,7 @@ import techBg from '../../assets/tech-bg.jpg';
 import { EditStudentModal } from './EditStudentModal';
 import { StudentDetail } from './StudentDetail';
 import { SpecialIncorporationModal } from './SpecialIncorporationModal';
+import { IncorporacionesPanel } from '../academic/IncorporacionesPanel';
 import { ProtectedImage } from './ProtectedImage';
 import { SideDrawer, StatusPill } from '../../shared/ui';
 import { DEPARTAMENTOS, getProvincias, getDistritos } from './ubigeoPeru';
@@ -539,6 +540,7 @@ export function StudentMaster() {
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [showSpecialModal, setShowSpecialModal] = useState(false);
+  const [showBandejaDrawer, setShowBandejaDrawer] = useState(false);
   const [subsanarExpediente, setSubsanarExpediente] = useState(null);
   const [trazaStudent, setTrazaStudent] = useState(null);
   const [trazaData, setTrazaData] = useState(null);
@@ -1298,17 +1300,27 @@ export function StudentMaster() {
               </button>
             )}
             {['superadmin', 'admin', 'secretaria_academica', 'secretaria_programa'].includes(userRole) && (
-              <button
-                type="button"
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-black/15 hover:bg-amber-300 active:scale-[0.98] transition-all duration-200 min-h-[44px] w-full sm:w-auto cursor-pointer"
-                onClick={() => {
-                  setSubsanarExpediente(null);
-                  setShowSpecialModal(true);
-                }}
-              >
-                <ShieldCheck size={18} className="shrink-0" />
-                <span className="whitespace-nowrap">Incorporación Especial / Históricos</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-black/15 hover:bg-amber-300 active:scale-[0.98] transition-all duration-200 min-h-[44px] w-full sm:w-auto cursor-pointer"
+                  onClick={() => {
+                    setSubsanarExpediente(null);
+                    setShowSpecialModal(true);
+                  }}
+                >
+                  <ShieldCheck size={18} className="shrink-0" />
+                  <span className="whitespace-nowrap">Incorporación Especial / Históricos</span>
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 border border-white/30 text-white font-semibold text-sm backdrop-blur-sm hover:bg-white/25 active:scale-[0.98] transition-all duration-200 min-h-[44px] w-full sm:w-auto cursor-pointer"
+                  onClick={() => setShowBandejaDrawer(true)}
+                >
+                  <History size={18} className="shrink-0" />
+                  <span className="whitespace-nowrap">Bandeja Secretaría / Validación</span>
+                </button>
+              </>
             )}
             <button
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-primary font-bold text-sm shadow-lg shadow-black/10 hover:bg-primary-soft active:scale-[0.98] transition-all duration-200 min-h-[44px] w-full sm:w-auto cursor-pointer"
@@ -1827,6 +1839,19 @@ export function StudentMaster() {
         initialExpediente={subsanarExpediente}
         defaultProgramaId={defaultProgramaId()}
       />
+
+      <SideDrawer
+        isOpen={showBandejaDrawer}
+        onClose={() => {
+          setShowBandejaDrawer(false);
+          handleSearch(searchTerm);
+        }}
+        title="Bandeja de Validación · Secretaría Académica y Dirección"
+        subtitle="Revisa el estado de los expedientes especiales e imprime tu visto bueno cuando corresponda."
+        size="xl"
+      >
+        <IncorporacionesPanel scope="fiscalizacion" />
+      </SideDrawer>
 
       <SideDrawer
         isOpen={Boolean(trazaStudent)}

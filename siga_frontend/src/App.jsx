@@ -27,6 +27,9 @@ const EnrollmentDashboard = lazy(() =>
 const CoordinatorAcademic = lazy(() =>
   import('./modules/academic/CoordinatorAcademic').then((m) => ({ default: m.CoordinatorAcademic }))
 );
+const ValidacionIncorporacionesPage = lazy(() =>
+  import('./modules/academic/ValidacionIncorporacionesPage').then((m) => ({ default: m.ValidacionIncorporacionesPage }))
+);
 const EvaluationDashboard = lazy(() =>
   import('./modules/evaluation/EvaluationDashboard').then((m) => ({ default: m.EvaluationDashboard }))
 );
@@ -91,6 +94,7 @@ function AppRoutes() {
                       <Route path="/estudiantes/*" element={<StudentMaster />} />
                       <Route path="/matricula/*" element={<EnrollmentDashboard />} />
                       <Route path="/coordinacion/*" element={<CoordinatorAcademic />} />
+                      <Route path="/validacion-incorporaciones/*" element={<ValidacionIncorporacionesPage />} />
                       <Route path="/docente/*" element={<EvaluationDashboard />} />
                       <Route path="/supervision-actas" element={<CoordinatorSupervision />} />
                       <Route path="/tramites/*" element={<TramitesDashboard />} />

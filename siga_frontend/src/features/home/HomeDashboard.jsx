@@ -109,6 +109,25 @@ export function HomeDashboard({ onNavigate }) {
     enabled: isCaja,
   });
 
+  const { data: incorporaciones = [] } = useQuery({
+    queryKey: ['incorporaciones', 'home'],
+    queryFn: () => safeRequest('/api/mod-gestion-academica/incorporaciones/', []),
+    enabled: isAdmin || isCoordinador || isSecretaria || isDirector,
+  });
+
+  const pendientesValidacion = useMemo(() => {
+    const list = Array.isArray(incorporaciones) ? incorporaciones : [];
+    if (isAdmin) {
+      return list.filter((e) =>
+        ['en_revision_coordinacion', 'en_revision_secretaria', 'en_revision_direccion'].includes(e.estado)
+      ).length;
+    }
+    if (isCoordinador) return list.filter((e) => e.estado === 'en_revision_coordinacion').length;
+    if (roles.includes('secretaria_academica')) return list.filter((e) => e.estado === 'en_revision_secretaria').length;
+    if (isDirector) return list.filter((e) => e.estado === 'en_revision_direccion').length;
+    return list.filter((e) => e.estado === 'observado').length;
+  }, [incorporaciones, isAdmin, isCoordinador, isDirector, roles]);
+
   const miPrograma = useMemo(
     () => (Array.isArray(programas) ? programas.find((p) => String(p.id) === String(user?.programa_id)) : null),
     [programas, user?.programa_id]
@@ -288,6 +307,17 @@ export function HomeDashboard({ onNavigate }) {
                   actionLabel="Revisar trámites"
                   onClick={() => goTo('/tramites', 'tramites')}
                 />
+                {roles.includes('secretaria_academica') && (
+                  <KpiCard
+                    label="Validación Secret. Acad."
+                    value={pendientesValidacion}
+                    hint="Expedientes especiales esperando tu visto bueno"
+                    icon={ShieldCheck}
+                    tone={pendientesValidacion > 0 ? 'warning' : 'success'}
+                    actionLabel="Validar expedientes"
+                    onClick={() => goTo('/validacion-incorporaciones', 'validacion_incorporaciones')}
+                  />
+                )}
               </>
             )}
 
@@ -333,6 +363,15 @@ export function HomeDashboard({ onNavigate }) {
                   tone="success"
                   actionLabel="Revisar actas"
                   onClick={() => goTo('/supervision-actas', 'coordinator_eval')}
+                />
+                <KpiCard
+                  label="Validación Dirección"
+                  value={pendientesValidacion}
+                  hint="Traslados y convalidaciones pendientes de V°B°"
+                  icon={ShieldCheck}
+                  tone={pendientesValidacion > 0 ? 'warning' : 'success'}
+                  actionLabel="Ir a validación"
+                  onClick={() => goTo('/validacion-incorporaciones', 'validacion_incorporaciones')}
                 />
               </>
             )}
@@ -401,6 +440,24 @@ export function HomeDashboard({ onNavigate }) {
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Evaluación vigesimal, dictado por voz y actas
+                    </p>
+                  </div>
+                  <ArrowRight size={16} className="text-slate-400 group-hover:text-primary shrink-0" />
+                </button>
+              )}
+
+              {(isAdmin || isSecretaria || isDirector) && (
+                <button
+                  type="button"
+                  onClick={() => goTo('/validacion-incorporaciones', 'validacion_incorporaciones')}
+                  className="p-4 rounded-xl border border-line bg-slate-light/60 hover:bg-primary-soft/50 hover:border-primary/40 text-left transition-all cursor-pointer group flex items-center justify-between gap-3"
+                >
+                  <div>
+                    <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                      Validación Secret. Acad. / Dir. ({pendientesValidacion})
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Fiscalización de históricos, traslados y convalidaciones
                     </p>
                   </div>
                   <ArrowRight size={16} className="text-slate-400 group-hover:text-primary shrink-0" />

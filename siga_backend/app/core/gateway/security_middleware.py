@@ -79,6 +79,17 @@ class SecurityMiddleware:
                     if is_docente and is_docente_endpoint:
                         has_perm = True
 
+                    # Excepción para fiscalización de incorporaciones especiales (el módulo valida el rol por etapa)
+                    if path.startswith("/api/mod-gestion-academica/incorporaciones") and roles_lower & {
+                        "coordinador_programa",
+                        "secretaria_academica",
+                        "secretaria_programa",
+                        "director",
+                        "admin",
+                        "superadmin",
+                    }:
+                        has_perm = True
+
                     if not user.get("is_superuser") and not has_perm:
                         raise HTTPException(status_code=403, detail=f"Permisos insuficientes. Se requiere {required_perm}")
 

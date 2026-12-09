@@ -79,6 +79,7 @@ describe('Design System 2.0, Navegación y Flujo Interactivo', () => {
     const secPaths = getVisibleNavItems(secretaria).map((i) => i.path);
     expect(secPaths).toContain('/estudiantes');
     expect(secPaths).toContain('/academico');
+    expect(secPaths).toContain('/validacion-incorporaciones');
     expect(secPaths).toContain('/tramites');
   });
 
