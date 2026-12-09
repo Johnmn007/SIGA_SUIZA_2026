@@ -12,6 +12,7 @@ import {
 } from '../app/navigation/navConfig';
 import { EnrollmentFlowDiagram } from '../modules/enrollment/EnrollmentFlowDiagram';
 import { StudentPortal } from '../features/student-portal/StudentPortal';
+import { AppRoutes } from '../App';
 
 const mockUseAuth = vi.fn();
 const mockRequest = vi.fn();
@@ -24,6 +25,16 @@ vi.mock('../core/api/client', () => ({
   apiClient: {
     request: (...args) => mockRequest(...args),
   },
+  wsClient: {
+    connected: false,
+    connect: vi.fn(),
+    disconnect: vi.fn(),
+    on: vi.fn(() => () => {}),
+  },
+}));
+
+vi.mock('../modules/enrollment/EnrollmentDashboard', () => ({
+  EnrollmentDashboard: () => <div data-testid="enrollment-page">Matrícula Staff</div>,
 }));
 
 vi.mock('../modules/evaluation/StudentReportCard', () => ({
@@ -181,5 +192,33 @@ describe('Design System 2.0, Navegación y Flujo Interactivo', () => {
     expect(css).toMatch(/@custom-variant\s+dark\s+\(&:where\(\.dark,\s*\.dark \*\)\);/);
     expect(css).toContain('--color-line: var(--border-subtle);');
     expect(css).toContain('--color-primary-hover: var(--brand-primary-hover);');
+  });
+
+  it('AppRoutes redirige a /mi-portal si un estudiante entra a /matricula tras cerrar sesión previa', async () => {
+    mockUseAuth.mockReturnValue({
+      isAuthenticated: true,
+      loading: false,
+      user: { id: 9, full_name: 'Mateo', email: '76543210@siga.edu', roles: ['estudiante'] },
+      permissions: [],
+      logout: vi.fn(),
+      openPasswordModal: vi.fn(),
+    });
+    mockRequest.mockResolvedValue(null);
+
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <ThemeProvider>
+          <MemoryRouter initialEntries={['/matricula']}>
+            <AppRoutes />
+          </MemoryRouter>
+        </ThemeProvider>
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Portal Estudiantil 360°/i)).toBeInTheDocument();
+    });
+    expect(screen.queryByTestId('enrollment-page')).not.toBeInTheDocument();
   });
 });

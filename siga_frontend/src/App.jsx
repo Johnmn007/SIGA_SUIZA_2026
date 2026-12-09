@@ -9,7 +9,12 @@ import { ConfirmProvider } from './core/ui/ConfirmModal';
 import { ThemeProvider } from './app/providers/ThemeProvider';
 import { queryClient } from './app/providers/QueryClient';
 import { AppShell } from './app/layouts/AppShell';
-import { getDefaultRouteForUser, getLegacyRoutePath } from './app/navigation/navConfig';
+import {
+  NAV_ITEMS,
+  canSeeNavItem,
+  getDefaultRouteForUser,
+  getLegacyRoutePath,
+} from './app/navigation/navConfig';
 import { SkeletonLoader } from './shared/ui';
 
 const HomeDashboard = lazy(() =>
@@ -50,7 +55,15 @@ const AdminDashboard = lazy(() =>
 );
 const PublicVerification = lazy(() => import('./modules/finances/PublicVerification'));
 
-function AppRoutes() {
+function RequireNav({ user, navId, children }) {
+  const item = NAV_ITEMS.find((n) => n.id === navId);
+  if (item && !canSeeNavItem(item, user)) {
+    return <Navigate to={getDefaultRouteForUser(user)} replace />;
+  }
+  return children;
+}
+
+export function AppRoutes() {
   const { isAuthenticated, loading, user } = useAuth();
   const navigate = useNavigate();
 
@@ -77,7 +90,7 @@ function AppRoutes() {
         {!isAuthenticated ? (
           <>
             <Route path="/login" element={<LoginForm />} />
-            <Route path="*" element={<LoginForm />} />
+            <Route path="*" element={<Navigate to="/login" replace />} />
           </>
         ) : (
           <>
@@ -89,18 +102,18 @@ function AppRoutes() {
                 <AppShell onNavigate={handleLegacyNavigate}>
                   <Suspense fallback={<SkeletonLoader variant="cards" rows={3} />}>
                     <Routes>
-                      <Route path="/inicio" element={<HomeDashboard onNavigate={handleLegacyNavigate} />} />
-                      <Route path="/academico/*" element={<AcademicDashboard />} />
-                      <Route path="/estudiantes/*" element={<StudentMaster />} />
-                      <Route path="/matricula/*" element={<EnrollmentDashboard />} />
-                      <Route path="/coordinacion/*" element={<CoordinatorAcademic />} />
-                      <Route path="/validacion-incorporaciones/*" element={<ValidacionIncorporacionesPage />} />
-                      <Route path="/docente/*" element={<EvaluationDashboard />} />
-                      <Route path="/supervision-actas" element={<CoordinatorSupervision />} />
-                      <Route path="/tramites/*" element={<TramitesDashboard />} />
-                      <Route path="/finanzas/*" element={<FinancesDashboard />} />
-                      <Route path="/mi-portal/*" element={<StudentPortal />} />
-                      <Route path="/admin/*" element={<AdminDashboard onNavigate={handleLegacyNavigate} />} />
+                      <Route path="/inicio" element={<RequireNav user={user} navId="dashboard"><HomeDashboard onNavigate={handleLegacyNavigate} /></RequireNav>} />
+                      <Route path="/academico/*" element={<RequireNav user={user} navId="academic"><AcademicDashboard /></RequireNav>} />
+                      <Route path="/estudiantes/*" element={<RequireNav user={user} navId="students"><StudentMaster /></RequireNav>} />
+                      <Route path="/matricula/*" element={<RequireNav user={user} navId="enrollment"><EnrollmentDashboard /></RequireNav>} />
+                      <Route path="/coordinacion/*" element={<RequireNav user={user} navId="coordinator_academic"><CoordinatorAcademic /></RequireNav>} />
+                      <Route path="/validacion-incorporaciones/*" element={<RequireNav user={user} navId="validacion_incorporaciones"><ValidacionIncorporacionesPage /></RequireNav>} />
+                      <Route path="/docente/*" element={<RequireNav user={user} navId="evaluation"><EvaluationDashboard /></RequireNav>} />
+                      <Route path="/supervision-actas" element={<RequireNav user={user} navId="coordinator_eval"><CoordinatorSupervision /></RequireNav>} />
+                      <Route path="/tramites/*" element={<RequireNav user={user} navId="tramites"><TramitesDashboard /></RequireNav>} />
+                      <Route path="/finanzas/*" element={<RequireNav user={user} navId="finanzas"><FinancesDashboard /></RequireNav>} />
+                      <Route path="/mi-portal/*" element={<RequireNav user={user} navId="report_card"><StudentPortal /></RequireNav>} />
+                      <Route path="/admin/*" element={<RequireNav user={user} navId="admin"><AdminDashboard onNavigate={handleLegacyNavigate} /></RequireNav>} />
                       <Route path="*" element={<Navigate to={getDefaultRouteForUser(user)} replace />} />
                     </Routes>
                   </Suspense>

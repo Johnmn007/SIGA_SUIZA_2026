@@ -135,6 +135,7 @@ export function AppShell({ children, currentView, onNavigate }) {
 
   // Sincroniza --sidebar-height para vistas con tablas de altura fija (StudentMaster)
   useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined;
     const mql = window.matchMedia('(min-width: 1024px)');
     const isStudents = location.pathname.startsWith('/estudiantes') || currentView === 'students';
     const apply = () => {
@@ -146,11 +147,11 @@ export function AppShell({ children, currentView, onNavigate }) {
       document.documentElement.style.setProperty('--sidebar-height', `${el.offsetHeight}px`);
     };
     apply();
-    const ro = new ResizeObserver(apply);
-    if (sidebarRef.current) ro.observe(sidebarRef.current);
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(apply) : null;
+    if (ro && sidebarRef.current) ro.observe(sidebarRef.current);
     mql.addEventListener('change', apply);
     return () => {
-      ro.disconnect();
+      ro?.disconnect();
       mql.removeEventListener('change', apply);
     };
   }, [location.pathname, currentView, sidebarCollapsed]);

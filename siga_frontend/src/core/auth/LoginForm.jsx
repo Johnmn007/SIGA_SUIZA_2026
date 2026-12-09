@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from './useAuth';
 import { useTheme } from '../../app/providers/ThemeProvider';
+import { getDefaultRouteForUser } from '../../app/navigation/navConfig';
 import {
   GraduationCap,
   Users,
@@ -19,6 +21,7 @@ import {
 export function LoginForm() {
   const { login } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     email: '',
     password: '',
@@ -35,6 +38,8 @@ export function LoginForm() {
     const result = await login(form.email.trim().toLowerCase(), form.password.trim());
     if (!result.success) {
       setError(result.error);
+    } else if (result.user) {
+      navigate(getDefaultRouteForUser(result.user), { replace: true });
     }
     setLoading(false);
   };
