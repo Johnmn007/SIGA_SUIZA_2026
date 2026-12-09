@@ -18,6 +18,7 @@ import { RestriccionesPanel } from './RestriccionesPanel';
 import { ResultadoPanel } from './ResultadoPanel';
 import ExtraordinaryEnrollmentModal from './ExtraordinaryEnrollmentModal';
 import { SectionInfoBlock } from './SectionInfoBlock';
+import logoSuiza from '../../assets/logo_suiza_n.png';
 import './enrollmentPremium.css';
 
 export function EnrollmentDashboard() {
@@ -176,24 +177,29 @@ export function EnrollmentDashboard() {
         </svg>
 
         <div className="sma-header-body">
-          <div>
-            <h3 className="sma-title">
-              Gestión de <span>Matrícula Académica</span>
-            </h3>
-            <p className="sma-subtitle">
-              Control de procesos de matrícula para estudiantes registrados
-            </p>
-            {view === 'list' && (
-              <div className="sma-header-actions">
-                <button
-                  onClick={() => setIsModalOpen(true)}
-                  className="sma-header-btn"
-                >
-                  <PlusCircle size={18} />
-                  Matrícula Extraordinaria
-                </button>
-              </div>
-            )}
+          <div className="flex items-start gap-3.5">
+            <span className="hidden sm:flex w-12 h-12 rounded-full bg-white p-1 border-2 border-white/50 shadow-md items-center justify-center shrink-0">
+              <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
+            </span>
+            <div>
+              <h3 className="sma-title">
+                Gestión de <span>Matrícula Académica</span>
+              </h3>
+              <p className="sma-subtitle">
+                Control de procesos de matrícula para estudiantes registrados
+              </p>
+              {view === 'list' && (
+                <div className="sma-header-actions">
+                  <button
+                    onClick={() => setIsModalOpen(true)}
+                    className="sma-header-btn"
+                  >
+                    <PlusCircle size={18} />
+                    Matrícula Extraordinaria
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>

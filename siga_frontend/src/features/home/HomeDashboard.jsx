@@ -159,6 +159,7 @@ export function HomeDashboard({ onNavigate }) {
             : `Ecosistema Académico del IESTP Suiza${periodoActivo ? ` · Periodo activo ${periodoActivo.codigo}` : ''}`
         }
         icon={GraduationCap}
+        showLogo
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {periodoActivo && (

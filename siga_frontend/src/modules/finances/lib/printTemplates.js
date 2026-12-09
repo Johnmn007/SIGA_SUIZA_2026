@@ -1,6 +1,14 @@
 // Plantillas HTML autocontenidas para la impresión de comprobantes de Tesorería.
 // Se renderizan dentro de un <iframe>: la vista previa en pantalla y la impresión son el mismo documento.
 import { qrToSvg } from './qrcode';
+import logoSuiza from '../../../assets/logo_suiza_n.png';
+
+const resolveLogoSrc = () => {
+  if (typeof window !== 'undefined' && typeof logoSuiza === 'string' && logoSuiza.startsWith('/')) {
+    return `${window.location.origin}${logoSuiza}`;
+  }
+  return logoSuiza;
+};
 import {
   INSTITUTION,
   formatMoney,
@@ -35,11 +43,11 @@ const BASE_CSS = `
     display: flex; align-items: center; gap: 10px;
   }
   .logo {
-    width: 40px; height: 40px; border-radius: 10px;
-    background: linear-gradient(135deg, #0044B2, #002D7A);
-    color: #fff; font-weight: 900; font-size: 15px; letter-spacing: .5px;
-    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: 42px; height: 42px; border-radius: 9999px;
+    background: #fff; border: 1px solid #cbd5e1; padding: 2px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;
   }
+  .logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .inst-sigla { font-size: 15px; font-weight: 900; color: #0A2552; letter-spacing: .3px; }
   .inst-name { font-size: 9.5px; font-weight: 700; color: #334155; }
   .inst-meta { font-size: 8.5px; color: #64748b; }
@@ -125,7 +133,7 @@ export function buildReceiptHtml(receipt) {
     <div class="sheet">
       <div class="head">
         <div class="brand">
-          <div class="logo">IS</div>
+          <div class="logo"><img src="${esc(resolveLogoSrc())}" alt="Logo IESTP Suiza" /></div>
           <div>
             <div class="inst-sigla">${esc(INSTITUTION.sigla)}</div>
             <div class="inst-name">${esc(INSTITUTION.nombre)}</div>
@@ -299,7 +307,7 @@ export function buildStatementHtml({ student, payments, careerName, token, qrCon
         <tbody><tr><td><div class="content">
           <div class="head">
             <div class="brand">
-              <div class="logo">IS</div>
+              <div class="logo"><img src="${esc(resolveLogoSrc())}" alt="Logo IESTP Suiza" /></div>
               <div>
                 <div class="inst-sigla">${esc(INSTITUTION.sigla)}</div>
                 <div class="inst-name">${esc(INSTITUTION.nombre)}</div>

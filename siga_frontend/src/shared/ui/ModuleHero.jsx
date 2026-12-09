@@ -1,9 +1,12 @@
+import logoSuiza from '../../assets/logo_suiza_n.png';
+
 export function ModuleHero({
   eyebrow = 'IESTP Suiza · SIGA',
   title,
   accent,
   subtitle,
   icon: Icon,
+  showLogo = false,
   actions = null,
   className = '',
 }) {
@@ -13,11 +16,15 @@ export function ModuleHero({
     >
       <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
         <div className="min-w-0 flex items-start gap-3.5">
-          {Icon && (
+          {showLogo ? (
+            <span className="hidden sm:flex w-12 h-12 rounded-full bg-white p-1 border-2 border-white/50 shadow-sm items-center justify-center shrink-0">
+              <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
+            </span>
+          ) : Icon ? (
             <span className="hidden sm:flex w-10 h-10 rounded-xl bg-white/15 border border-white/20 backdrop-blur-xs items-center justify-center shrink-0">
               <Icon size={20} className="text-sky-200" />
             </span>
-          )}
+          ) : null}
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sky-200/90">
               {eyebrow}

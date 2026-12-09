@@ -7,6 +7,7 @@ import { filtrarEstudiantes } from '../../core/studentSearch';
 import { useToast } from '../../core/ui/ToastContext';
 import { useConfirm } from '../../core/ui/ConfirmModal';
 import techBg from '../../assets/tech-bg.jpg';
+import logoSuiza from '../../assets/logo_suiza_n.png';
 import { EditStudentModal } from './EditStudentModal';
 import { StudentDetail } from './StudentDetail';
 import { SpecialIncorporationModal } from './SpecialIncorporationModal';
@@ -1271,8 +1272,8 @@ export function StudentMaster() {
         <div className="absolute -bottom-16 -left-6 w-48 h-48 rounded-full bg-secondary/30 blur-3xl pointer-events-none"></div>
         <div className="relative flex flex-col md:flex-row justify-between items-start md:items-center gap-5">
           <div className="flex items-start gap-4 min-w-0">
-            <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 text-white flex items-center justify-center flex-shrink-0 shadow-lg">
-              <GraduationCap size={26} />
+            <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white p-1 border-2 border-white/50 flex items-center justify-center flex-shrink-0 shadow-lg">
+              <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
             </span>
             <div className="min-w-0">
               <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">

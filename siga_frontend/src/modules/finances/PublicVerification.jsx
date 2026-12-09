@@ -3,6 +3,7 @@ import { ShieldCheck, ShieldX, Printer, Loader2, Receipt, FileText } from 'lucid
 import { buildReceiptHtml, buildStatementHtml, printIframe } from './lib/printTemplates';
 import { publicApiBase } from './lib/tesoreriaApi';
 import { formatMoney, INSTITUTION } from './lib/paymentUtils';
+import logoSuiza from '../../assets/logo_suiza_n.png';
 
 // Página pública que abre el celular al escanear el QR de una boleta o de un estado de cuenta.
 // No requiere iniciar sesión: el servidor valida la firma (t) del enlace.
@@ -63,7 +64,9 @@ export default function PublicVerification() {
     <div className="min-h-screen bg-slate-100">
       <header className="bg-gradient-to-r from-[#071329] via-[#0A2552] to-[#00388F] text-white">
         <div className="max-w-3xl mx-auto px-4 py-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-black">IS</div>
+          <div className="w-11 h-11 rounded-full bg-white p-0.5 border border-white/40 flex items-center justify-center shrink-0 shadow-xs">
+            <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
+          </div>
           <div>
             <p className="font-extrabold leading-tight">{INSTITUTION.sigla}</p>
             <p className="text-xs text-blue-100/80">Tesorería · Verificación de comprobantes</p>

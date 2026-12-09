@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, Fragment } from 'react';
 import { API_BASE } from '../../core/api/client';
 import { useAuth } from '../../core/auth/useAuth';
 import { BoletinImpresion } from './BoletinImpresion';
+import logoSuiza from '../../assets/logo_suiza_n.png';
 import { useDictado } from './voz/useDictado';
 import { buscarPorVoz } from './voz/buscarPorVoz';
 import {
@@ -544,11 +545,15 @@ export function StudentReportCard() {
 
   const Membrete = () => (
     <div className="text-center mb-7">
-      <div className="flex items-center justify-center gap-2.5 mb-1">
-        <span className="text-2xl">🎓</span>
-        <h1 className="text-2xl md:text-3xl font-extrabold text-primary tracking-wide">SIGA</h1>
+      <div className="flex items-center justify-center gap-3 mb-1.5">
+        <span className="w-11 h-11 rounded-full bg-white p-0.5 border border-slate-200 shadow-xs flex items-center justify-center shrink-0">
+          <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
+        </span>
+        <div className="text-left">
+          <h1 className="text-xl md:text-2xl font-extrabold text-primary tracking-wide leading-none">IESTP SUIZA · SIGA</h1>
+          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-[0.22em] mt-1">Sistema Integrado de Gestión Académica</p>
+        </div>
       </div>
-      <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-[0.28em] mb-3">Sistema de Gestión Académica</p>
       <div className="w-full h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent mb-3"></div>
       <h2 className="text-sm font-bold text-slate-700 uppercase tracking-[0.2em]">Boletín de Notas Oficial</h2>
       <div className="w-16 h-0.5 bg-primary mx-auto mt-2.5"></div>

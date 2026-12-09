@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from './useAuth';
 import { useTheme } from '../../app/providers/ThemeProvider';
 import { getDefaultRouteForUser } from '../../app/navigation/navConfig';
+import logoSuiza from '../../assets/logo_suiza_n.png';
 import {
   GraduationCap,
   Users,
@@ -51,8 +52,8 @@ export function LoginForm() {
         <div className="relative lg:w-5/12 flex flex-col justify-between p-6 sm:p-8 lg:p-9 text-white bg-gradient-to-br from-[#001F58] via-[#003388] to-[#0284C7] kene-texture overflow-hidden">
           <div className="relative z-10">
             <div className="flex items-center gap-3 mb-5 lg:mb-6">
-              <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0">
-                <GraduationCap className="w-6 h-6 lg:w-7 lg:h-7 text-sky-200" />
+              <div className="w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-white p-1 border-2 border-white/60 shadow-md flex items-center justify-center shrink-0">
+                <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
               </div>
               <div>
                 <p className="text-[10px] uppercase tracking-[0.2em] text-sky-200/90 font-bold">

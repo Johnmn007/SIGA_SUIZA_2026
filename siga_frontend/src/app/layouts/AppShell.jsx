@@ -24,6 +24,7 @@ import { SIGAAIAssistant } from '../../core/ai/SIGAAIAssistant';
 import { useTheme } from '../providers/ThemeProvider';
 import { extractUserRoles, getVisibleNavItems } from '../navigation/navConfig';
 import { CommandPalette } from '../../shared/ui';
+import logoSuiza from '../../assets/logo_suiza_n.png';
 
 export function AppShell({ children, currentView, onNavigate }) {
   const { user, logout, openPasswordModal } = useAuth();
@@ -200,8 +201,8 @@ export function AppShell({ children, currentView, onNavigate }) {
               onClick={() => handleSelectNav(isEstudianteOnly ? '/mi-portal' : '/inicio')}
               className="flex items-center gap-2.5 text-left cursor-pointer group"
             >
-              <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0044B2] to-[#0284C7] text-white flex items-center justify-center shadow-sm shrink-0">
-                <GraduationCap size={18} />
+              <span className="w-8 h-8 rounded-full bg-white border border-line p-0.5 flex items-center justify-center shadow-xs shrink-0">
+                <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
               </span>
               <span className="leading-tight min-w-0">
                 <span className="block text-sm font-extrabold tracking-tight">
@@ -402,7 +403,10 @@ export function AppShell({ children, currentView, onNavigate }) {
         >
           <div className="w-72 max-w-[85vw] h-full bg-surface border-r border-line p-4 flex flex-col overflow-y-auto">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-line">
-              <span className="font-bold text-sm">Menú SIGA</span>
+              <span className="flex items-center gap-2 font-bold text-sm">
+                <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-6 h-6 rounded-full bg-white p-0.5 object-contain border border-line" />
+                <span>Menú SIGA</span>
+              </span>
               <button
                 type="button"
                 onClick={() => setIsMobileNavOpen(false)}

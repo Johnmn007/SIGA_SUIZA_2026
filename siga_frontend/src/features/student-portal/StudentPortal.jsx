@@ -85,6 +85,7 @@ export function StudentPortal() {
             : 'Consulta tu avance académico, notas oficiales y comprobantes QR.'
         }
         icon={GraduationCap}
+        showLogo
         actions={
           <StatusPill tone={miFicha?.pago_matricula ? 'success' : 'warning'} dot>
             {miFicha?.pago_matricula ? 'Matrícula al día' : 'Pago por verificar'}
