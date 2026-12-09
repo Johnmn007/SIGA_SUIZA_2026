@@ -18,7 +18,14 @@ from database import engine, Base, get_db
 from models import PostulanteAdmitido
 
 import sys
-sys.path.append("/app")
+from pathlib import Path
+_RAIZ_BACKEND = str(Path(__file__).resolve().parents[2])
+if _RAIZ_BACKEND not in sys.path:
+    sys.path.insert(0, _RAIZ_BACKEND)
+if "/app" not in sys.path:
+    sys.path.append("/app")
+
+from shared.career_matcher import resolver_programa_por_nombre
 
 is_published = False
 
@@ -231,24 +238,15 @@ async def get_admitidos(db: AsyncSession = Depends(get_db)):
     # Formateamos para el core
     formatted = []
     
-    # programa_id según las carreras registradas en Gestión Académica (programas_estudio), comparando por nombre
-    def normalizar(texto):
-        return unicodedata.normalize("NFD", str(texto or "")).encode("ascii", "ignore").decode().upper().strip()
-
-    filas = (await db.execute(text("SELECT id, nombre FROM programas_estudio"))).all()
-    program_mapping = {normalizar(nombre): id_ for id_, nombre in filas}
-    # Nombre anterior de la carrera en las fichas de admisión
-    if "GESTION ADMINISTRATIVA" in program_mapping:
-        program_mapping.setdefault("ASISTENCIA ADMINISTRATIVA", program_mapping["GESTION ADMINISTRATIVA"])
+    # programa_id según las carreras activas registradas en Gestión Académica (programas_estudio), comparando por nombre
+    filas = (await db.execute(
+        text("SELECT id, nombre, estado FROM programas_estudio WHERE COALESCE(estado, 'activo') != 'inactivo'")
+    )).all()
+    programas_catalogo = [(row[0], row[1], row[2]) for row in filas]
 
     for r in records:
-        prog_name_upper = normalizar(r.programa_nombre)
         # Fallback a 99 (Desconocido) en lugar de 1, para no mezclar con Sistemas
-        prog_id = 99
-        for k,v in program_mapping.items():
-            if prog_name_upper and (k in prog_name_upper or prog_name_upper in k):
-                prog_id = v
-                break
+        prog_id = resolver_programa_por_nombre(r.programa_nombre, programas_catalogo) or 99
                 
         formatted.append({
             "dni": r.dni,

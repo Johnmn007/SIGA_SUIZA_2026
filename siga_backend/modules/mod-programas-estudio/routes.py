@@ -9,6 +9,7 @@ from models import ProgramaEstudio, ProgramaConfiguracion, ProgramaModulo, Progr
 from shared.identity import (
     Identity, get_identity, es_superadmin, es_coordinador_de, es_coordinador_de_docente
 )
+from shared.career_matcher import normalizar_nombre_carrera
 from schemas import (
     SilaboUpdate, PlanTrabajoDocenteUpdate, CargaLectivaUpdate, HorarioPeriodoUpdate
 )
@@ -102,6 +103,95 @@ async def crear_programa(programa: ProgramaCreate, request: Request, db: AsyncSe
     await db.commit()
     await db.refresh(db_programa)
     return db_programa
+
+
+@router.post("/programas/asegurar-desde-plan", status_code=status.HTTP_200_OK)
+async def asegurar_programa_desde_plan(programa: ProgramaCreate, request: Request, db: AsyncSession = Depends(get_db)):
+    """Crea una carrera o reutiliza/vincula la existente conservando su ID y alumnos.
+
+    Evita que al importar un plan MINEDU (como Contabilidad o carreras previamente sembradas)
+    falle con error 400 o se genere un registro duplicado con otro ID.
+    """
+    codigo_norm = (programa.codigo or "").strip().upper()
+    nombre_norm = normalizar_nombre_carrera(programa.nombre)
+
+    existentes = (await db.execute(select(ProgramaEstudio).order_by(ProgramaEstudio.id))).scalars().all()
+    coincidencia = None
+    codigo_ocupado_por_otro = False
+
+    for p in existentes:
+        p_cod = (p.codigo or "").strip().upper()
+        p_nom = normalizar_nombre_carrera(p.nombre)
+        if p_nom == nombre_norm:
+            coincidencia = p
+            break
+        if p_cod and p_cod == codigo_norm and coincidencia is None:
+            coincidencia = p
+
+    if coincidencia is not None:
+        codigo_ocupado_por_otro = any(
+            p.id != coincidencia.id and (p.codigo or "").strip().upper() == codigo_norm
+            for p in existentes
+        )
+        if programa.plan_estudio_id:
+            coincidencia.plan_estudio_id = programa.plan_estudio_id
+        if programa.creditos_totales and programa.creditos_totales > 0:
+            coincidencia.creditos_totales = programa.creditos_totales
+        if programa.descripcion:
+            coincidencia.descripcion = programa.descripcion
+        if programa.duracion_periodos:
+            coincidencia.duracion_periodos = programa.duracion_periodos
+        # Si la carrera tenía un código corto provisional (ej. 'CON') y el CNOF está libre, actualizarlo
+        if codigo_norm and not codigo_ocupado_por_otro and (
+            not coincidencia.codigo or len(coincidencia.codigo.strip()) < len(codigo_norm)
+        ):
+            coincidencia.codigo = programa.codigo.strip()
+        coincidencia.estado = "activo"
+
+        modulos_count = (await db.execute(
+            select(func.count()).select_from(ProgramaModulo).where(ProgramaModulo.programa_id == coincidencia.id)
+        )).scalar() or 0
+
+        request_id = request.headers.get("X-Request-ID", "unknown")
+        db.add(OutboxEvent(
+            event_type="carrera.vinculada_plan",
+            payload={
+                "id": coincidencia.id,
+                "nombre": coincidencia.nombre,
+                "codigo": coincidencia.codigo,
+                "plan_estudio_id": coincidencia.plan_estudio_id,
+                "metadata": {"request_id": request_id},
+            },
+        ))
+        await db.commit()
+        await db.refresh(coincidencia)
+
+        resp = ProgramaResponse.model_validate(coincidencia).model_dump()
+        resp["created"] = False
+        resp["ya_tenia_modulos"] = modulos_count > 0
+        return resp
+
+    db_programa = ProgramaEstudio(**programa.model_dump())
+    db.add(db_programa)
+    await db.flush()
+
+    request_id = request.headers.get("X-Request-ID", "unknown")
+    db.add(OutboxEvent(
+        event_type="carrera.creada",
+        payload={
+            "id": db_programa.id,
+            "nombre": db_programa.nombre,
+            "codigo": db_programa.codigo,
+            "metadata": {"request_id": request_id},
+        },
+    ))
+    await db.commit()
+    await db.refresh(db_programa)
+
+    resp = ProgramaResponse.model_validate(db_programa).model_dump()
+    resp["created"] = True
+    resp["ya_tenia_modulos"] = False
+    return resp
 
 # Endpoints Periodos Academicos
 @router.post("/periodos", response_model=PeriodoResponse, status_code=status.HTTP_201_CREATED)

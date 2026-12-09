@@ -282,6 +282,18 @@ export function AcademicDashboard() {
         console.warn('No se pudo registrar el plan de la carrera nueva:', errPlan);
       }
 
+      // Reconciliar alumnos preexistentes que pertenezcan a esta carrera (best-effort)
+      try {
+        const rec = await apiClient.request('/api/mod-gestion-academica/estudiantes/reconciliar-programas', {
+          method: 'POST',
+        });
+        if (rec?.reconciliados > 0) {
+          toast.info(`Se vincularon automáticamente ${rec.reconciliados} estudiante(s) con la carrera "${nombreTrimmed}".`);
+        }
+      } catch (errRec) {
+        console.warn('Reconciliación automática omitida:', errRec);
+      }
+
       setShowCreateModal(false);
       setCreateError('');
       setNewProgram({
@@ -505,7 +517,7 @@ export function AcademicDashboard() {
         console.warn('Error no bloqueante en mod-planes-estudio:', errPlanes);
       }
 
-      // 2. Registrar el programa académico en mod-programas-estudio
+      // 2. Registrar o vincular el programa académico conservando su ID si ya existía
       const programaData = {
         nombre: nombreCarrera,
         codigo: codigoCarrera,
@@ -515,10 +527,10 @@ export function AcademicDashboard() {
         plan_estudio_id: planId
       };
       
-      const createdProgram = await apiClient.callModule('mod-programas-estudio', 'programas', 'POST', programaData);
+      const createdProgram = await apiClient.callModule('mod-programas-estudio', 'programas/asegurar-desde-plan', 'POST', programaData);
 
-      // 3. Registrar módulos y unidades didácticas en mod-programas-estudio
-      if (createdProgram && createdProgram.id && Array.isArray(previewData.modulos)) {
+      // 3. Registrar módulos y unidades didácticas solo si la carrera aún no tenía malla propia
+      if (createdProgram && createdProgram.id && !createdProgram.ya_tenia_modulos && Array.isArray(previewData.modulos)) {
         for (let i = 0; i < previewData.modulos.length; i++) {
           const modData = previewData.modulos[i];
           const moduloToCreate = {
@@ -547,7 +559,22 @@ export function AcademicDashboard() {
         }
       }
 
-      toast.success(`La carrera "${nombreCarrera}" (${codigoCarrera}) y su estructura curricular fueron creadas exitosamente.`);
+      // 4. Reconciliar alumnos preexistentes cuya ficha corresponda a esta carrera (best-effort)
+      let msgExtra = '';
+      try {
+        const rec = await apiClient.request('/api/mod-gestion-academica/estudiantes/reconciliar-programas', {
+          method: 'POST',
+        });
+        if (rec?.reconciliados > 0) {
+          msgExtra = ` Se reasignaron ${rec.reconciliados} estudiante(s) a su carrera correcta.`;
+        }
+      } catch (errRec) {
+        console.warn('Reconciliación automática omitida:', errRec);
+      }
+
+      toast.success(
+        `${createdProgram?.created === false ? 'Plan vinculado a la carrera existente' : 'Carrera creada'} "${nombreCarrera}" (${codigoCarrera}).${msgExtra}`
+      );
       setShowImportModal(false);
       setImportFile(null);
       setPreviewData(null);

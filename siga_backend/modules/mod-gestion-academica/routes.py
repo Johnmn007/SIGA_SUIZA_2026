@@ -10,7 +10,15 @@ from schemas import EstudianteCreate, EstudianteResponse, EstudianteUpdate, Matr
 from datetime import datetime
 from typing import List, Optional
 from pathlib import Path
+import sys
 import uuid
+
+_RAIZ_BACKEND = str(Path(__file__).resolve().parents[2])
+if _RAIZ_BACKEND not in sys.path:
+    sys.path.insert(0, _RAIZ_BACKEND)
+
+from shared.career_matcher import extraer_nombre_carrera_metadata, resolver_programa_por_nombre
+from shared.identity import es_superadmin
 
 router = APIRouter()
 
@@ -117,7 +125,14 @@ async def ingesta_admitidos(request: Request, data: IngestaMasivaRequest, db: As
     Crea los expedientes de estudiantes y dispara eventos para integrarlos al ecosistema (crear usuarios, matricular, etc).
     """
     estudiantes_creados = 0
+    estudiantes_revinculados = 0
     dnis_procesados = set()
+
+    activos_rows = (await db.execute(
+        text("SELECT id, nombre, estado FROM programas_estudio WHERE COALESCE(estado, 'activo') != 'inactivo'")
+    )).all()
+    activos_ids = {int(r[0]) for r in activos_rows}
+    activos_catalogo = [(r[0], r[1], r[2]) for r in activos_rows]
     
     for admitido in data.admitidos:
         if not admitido.dni or admitido.dni in dnis_procesados:
@@ -125,9 +140,33 @@ async def ingesta_admitidos(request: Request, data: IngestaMasivaRequest, db: As
         dnis_procesados.add(admitido.dni)
 
         # 1. Capa Anticorrupción: Validar si ya existe
-        existing = await db.execute(select(Estudiante).where(Estudiante.dni == admitido.dni))
-        if existing.scalar_one_or_none():
-            continue # Ya existe, saltamos
+        existing = (await db.execute(select(Estudiante).where(Estudiante.dni == admitido.dni))).scalar_one_or_none()
+        if existing:
+            # Si quedó con programa desconocido (99 / NULL) o apuntando a un programa inexistente/inactivo,
+            # y aún no tiene matrículas activas en un programa válido, corregir su programa_id.
+            if existing.metadata_admision is None and admitido.metadata_completa:
+                existing.metadata_admision = admitido.metadata_completa
+
+            meta_prog = extraer_nombre_carrera_metadata(existing.metadata_admision or admitido.metadata_completa)
+            target_id = resolver_programa_por_nombre(meta_prog, activos_catalogo) if meta_prog else None
+            if not target_id and admitido.programa_id and int(admitido.programa_id) in activos_ids:
+                target_id = int(admitido.programa_id)
+
+            necesita_reparo = (
+                existing.programa_id is None
+                or int(existing.programa_id) == 99
+                or int(existing.programa_id) not in activos_ids
+                or (target_id is not None and int(existing.programa_id) != target_id)
+            )
+            if necesita_reparo and target_id and target_id in activos_ids:
+                tiene_mat_actual = (await db.execute(text(
+                    "SELECT 1 FROM matriculas WHERE estudiante_id = :eid AND programa_id = :pid "
+                    "AND estado_matricula NOT IN ('anulada', 'anulado', 'anulada_por_reserva') LIMIT 1"
+                ), {"eid": existing.id, "pid": existing.programa_id})).first()
+                if not tiene_mat_actual or int(existing.programa_id or 0) not in activos_ids:
+                    existing.programa_id = target_id
+                    estudiantes_revinculados += 1
+            continue
             
         # Generar código universitario estándar
         year = datetime.now().year
@@ -179,7 +218,119 @@ async def ingesta_admitidos(request: Request, data: IngestaMasivaRequest, db: As
         estudiantes_creados += 1
         
     await db.commit()
-    return {"message": "Ingesta procesada", "estudiantes_creados": estudiantes_creados}
+    return {
+        "message": "Ingesta procesada",
+        "estudiantes_creados": estudiantes_creados,
+        "estudiantes_revinculados": estudiantes_revinculados,
+    }
+
+
+@router.post("/estudiantes/reconciliar-programas")
+async def reconciliar_programas_estudiantes(
+    request: Request,
+    dry_run: bool = False,
+    db: AsyncSession = Depends(get_db),
+    i=Depends(identidad),
+):
+    """Reconcilia ``estudiantes.programa_id`` contra ``programas_estudio`` usando su ficha de admisión.
+
+    Previene el desfase cuando las carreras (como Contabilidad u otras) se crean o reimportan
+    desde planes de estudio después de haber cargado estudiantes, o cuando quedaron con IDs
+    desfasados/inactivos (p. ej. 99 o IDs antiguos). No altera registros manuales sin metadata
+    de carrera ni estudiantes con matrículas activas en una carrera activa distinta.
+    """
+    roles_autorizados = {"admin", "secretaria_academica", "director", "admin_admision"}
+    if not (es_superadmin(i) or bool(set(i.roles) & roles_autorizados)):
+        raise HTTPException(status_code=403, detail="No tiene permisos para reconciliar carreras de estudiantes.")
+
+    filas_prog = (await db.execute(
+        text("SELECT id, nombre, estado FROM programas_estudio ORDER BY id")
+    )).all()
+    catalogo = [(int(r[0]), r[1], r[2]) for r in filas_prog]
+    activos_map = {
+        int(r[0]): r[1]
+        for r in filas_prog
+        if str(r[2] or "activo").strip().lower() != "inactivo"
+    }
+    todos_map = {int(r[0]): r[1] for r in filas_prog}
+
+    mat_rows = (await db.execute(text(
+        "SELECT DISTINCT estudiante_id, programa_id FROM matriculas "
+        "WHERE estado_matricula NOT IN :anuladas"
+    ).bindparams(bindparam("anuladas", expanding=True)), {"anuladas": list(_ESTADOS_ANULADOS)})).all()
+    matriculas_por_est = {}
+    for est_id, pid in mat_rows:
+        matriculas_por_est.setdefault(int(est_id), set()).add(int(pid))
+
+    estudiantes = (await db.execute(select(Estudiante).order_by(Estudiante.id))).scalars().all()
+
+    total_revisados = 0
+    reconciliados = 0
+    ya_correctos = 0
+    omitidos_sin_metadata = 0
+    sin_coincidencia = {}
+    omitidos_con_matricula = []
+    cambios_por_carrera = {}
+
+    for est in estudiantes:
+        total_revisados += 1
+        carrera_origen = extraer_nombre_carrera_metadata(est.metadata_admision)
+        if not carrera_origen:
+            omitidos_sin_metadata += 1
+            continue
+
+        target_id = resolver_programa_por_nombre(carrera_origen, catalogo)
+        if not target_id:
+            sin_coincidencia[carrera_origen] = sin_coincidencia.get(carrera_origen, 0) + 1
+            continue
+
+        actual_id = int(est.programa_id) if est.programa_id is not None else None
+        if actual_id == target_id:
+            ya_correctos += 1
+            continue
+
+        # Si el alumno ya tiene matrícula vigente en su programa actual Y ese programa existe activo, proteger historial
+        mats_est = matriculas_por_est.get(int(est.id), set())
+        if actual_id in activos_map and actual_id in mats_est:
+            omitidos_con_matricula.append({
+                "estudiante_id": est.id,
+                "dni": est.dni,
+                "programa_actual_id": actual_id,
+                "programa_sugerido_id": target_id,
+            })
+            continue
+
+        origen_label = f"{actual_id} ({todos_map.get(actual_id, 'Inexistente/Nulo')})"
+        destino_label = f"{target_id} ({activos_map.get(target_id, '')})"
+        clave = f"{origen_label} -> {destino_label}"
+        cambios_por_carrera[clave] = cambios_por_carrera.get(clave, 0) + 1
+        reconciliados += 1
+
+        if not dry_run:
+            est.programa_id = target_id
+
+    if not dry_run and reconciliados > 0:
+        request_id = request.headers.get("X-Request-ID", "unknown")
+        db.add(OutboxEvent(
+            event_type="gestion_academica.estudiantes.programas_reconciliados",
+            payload={
+                "reconciliados": reconciliados,
+                "cambios": cambios_por_carrera,
+                "metadata": {"request_id": request_id},
+            },
+        ))
+        await db.commit()
+
+    return {
+        "dry_run": dry_run,
+        "total_revisados": total_revisados,
+        "reconciliados": reconciliados,
+        "ya_correctos": ya_correctos,
+        "omitidos_sin_metadata": omitidos_sin_metadata,
+        "omitidos_con_matricula": omitidos_con_matricula,
+        "sin_coincidencia": sin_coincidencia,
+        "cambios_por_carrera": cambios_por_carrera,
+    }
 
 async def _verificar_email_institucional(db, email, excluir_id=None):
     """El correo institucional no puede repetirse (restricción única en la BD).
