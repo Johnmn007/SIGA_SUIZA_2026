@@ -17,9 +17,11 @@ export function ModuleHero({
       <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
         <div className="min-w-0 flex items-start gap-3.5">
           {showLogo ? (
-            <span className="hidden sm:flex w-16 h-16 rounded-full bg-white p-1 border-2 border-white/60 shadow-md items-center justify-center shrink-0">
-              <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
-            </span>
+            <img
+              src={logoSuiza}
+              alt="Logo IESTP Suiza"
+              className="hidden sm:block w-16 h-16 object-contain drop-shadow-[0_3px_10px_rgba(255,255,255,0.25)] shrink-0"
+            />
           ) : Icon ? (
             <span className="hidden sm:flex w-10 h-10 rounded-xl bg-white/15 border border-white/20 backdrop-blur-xs items-center justify-center shrink-0">
               <Icon size={20} className="text-sky-200" />

@@ -183,7 +183,7 @@ export function AppShell({ children, currentView, onNavigate }) {
 
       {/* Topbar Institucional */}
       <nav className="sticky top-0 z-30 border-b border-line bg-surface/85 backdrop-blur-md no-print">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-5 h-14 flex items-center justify-between gap-3">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-5 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             {!isEstudianteOnly && (
               <button
@@ -201,9 +201,7 @@ export function AppShell({ children, currentView, onNavigate }) {
               onClick={() => handleSelectNav(isEstudianteOnly ? '/mi-portal' : '/inicio')}
               className="flex items-center gap-2.5 text-left cursor-pointer group"
             >
-              <span className="w-10 h-10 rounded-full bg-white border border-line p-0.5 flex items-center justify-center shadow-xs shrink-0">
-                <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
-              </span>
+              <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-12 h-12 object-contain drop-shadow-xs shrink-0" />
               <span className="leading-tight min-w-0">
                 <span className="block text-sm font-extrabold tracking-tight">
                   IESTP <span className="text-primary">Suiza</span>
@@ -404,7 +402,7 @@ export function AppShell({ children, currentView, onNavigate }) {
           <div className="w-72 max-w-[85vw] h-full bg-surface border-r border-line p-4 flex flex-col overflow-y-auto">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-line">
               <span className="flex items-center gap-2.5 font-bold text-sm">
-                <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-8 h-8 rounded-full bg-white p-0.5 object-contain border border-line" />
+                <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-9 h-9 object-contain shrink-0" />
                 <span>Menú SIGA</span>
               </span>
               <button

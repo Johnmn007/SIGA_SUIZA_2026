@@ -1272,9 +1272,11 @@ export function StudentMaster() {
         <div className="absolute -bottom-16 -left-6 w-48 h-48 rounded-full bg-secondary/30 blur-3xl pointer-events-none"></div>
         <div className="relative flex flex-col md:flex-row justify-between items-start md:items-center gap-5">
           <div className="flex items-start gap-4 min-w-0">
-            <span className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-white p-1 border-2 border-white/60 flex items-center justify-center flex-shrink-0 shadow-lg">
-              <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
-            </span>
+            <img
+              src={logoSuiza}
+              alt="Logo IESTP Suiza"
+              className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_3px_10px_rgba(255,255,255,0.25)] flex-shrink-0"
+            />
             <div className="min-w-0">
               <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
                 Registro de Estudiantes

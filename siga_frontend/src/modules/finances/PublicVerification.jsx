@@ -64,9 +64,7 @@ export default function PublicVerification() {
     <div className="min-h-screen bg-slate-100">
       <header className="bg-gradient-to-r from-[#071329] via-[#0A2552] to-[#00388F] text-white">
         <div className="max-w-3xl mx-auto px-4 py-4 flex items-center gap-3">
-          <div className="w-14 h-14 rounded-full bg-white p-1 border border-white/50 flex items-center justify-center shrink-0 shadow-sm">
-            <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
-          </div>
+          <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-14 h-14 object-contain drop-shadow-[0_2px_8px_rgba(255,255,255,0.25)] shrink-0" />
           <div>
             <p className="font-extrabold leading-tight">{INSTITUTION.sigla}</p>
             <p className="text-xs text-blue-100/80">Tesorería · Verificación de comprobantes</p>

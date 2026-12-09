@@ -546,9 +546,7 @@ export function StudentReportCard() {
   const Membrete = () => (
     <div className="text-center mb-7">
       <div className="flex items-center justify-center gap-3 mb-1.5">
-        <span className="w-16 h-16 rounded-full bg-white p-1 border border-slate-200 shadow-sm flex items-center justify-center shrink-0">
-          <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
-        </span>
+        <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-16 h-16 object-contain shrink-0" />
         <div className="text-left">
           <h1 className="text-xl md:text-2xl font-extrabold text-primary tracking-wide leading-none">IESTP SUIZA · SIGA</h1>
           <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-[0.22em] mt-1">Sistema Integrado de Gestión Académica</p>
