@@ -546,7 +546,7 @@ export function StudentReportCard() {
   const Membrete = () => (
     <div className="text-center mb-7">
       <div className="flex items-center justify-center gap-3 mb-1.5">
-        <span className="w-11 h-11 rounded-full bg-white p-0.5 border border-slate-200 shadow-xs flex items-center justify-center shrink-0">
+        <span className="w-16 h-16 rounded-full bg-white p-1 border border-slate-200 shadow-sm flex items-center justify-center shrink-0">
           <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
         </span>
         <div className="text-left">

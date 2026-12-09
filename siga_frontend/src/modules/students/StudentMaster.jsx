@@ -1272,7 +1272,7 @@ export function StudentMaster() {
         <div className="absolute -bottom-16 -left-6 w-48 h-48 rounded-full bg-secondary/30 blur-3xl pointer-events-none"></div>
         <div className="relative flex flex-col md:flex-row justify-between items-start md:items-center gap-5">
           <div className="flex items-start gap-4 min-w-0">
-            <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white p-1 border-2 border-white/50 flex items-center justify-center flex-shrink-0 shadow-lg">
+            <span className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-white p-1 border-2 border-white/60 flex items-center justify-center flex-shrink-0 shadow-lg">
               <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
             </span>
             <div className="min-w-0">

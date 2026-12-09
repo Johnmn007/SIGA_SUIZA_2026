@@ -76,7 +76,7 @@ export function AppRoutes() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center flex flex-col items-center">
-          <div className="w-16 h-16 rounded-full bg-white p-1.5 shadow-md border border-line mb-3">
+          <div className="w-20 h-20 rounded-full bg-white p-1.5 shadow-md border border-line mb-3">
             <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain animate-pulse" />
           </div>
           <div className="w-9 h-9 border-3 border-primary border-t-transparent rounded-full animate-spin mx-auto" />

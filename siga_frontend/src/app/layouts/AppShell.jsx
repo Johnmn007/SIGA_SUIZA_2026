@@ -201,7 +201,7 @@ export function AppShell({ children, currentView, onNavigate }) {
               onClick={() => handleSelectNav(isEstudianteOnly ? '/mi-portal' : '/inicio')}
               className="flex items-center gap-2.5 text-left cursor-pointer group"
             >
-              <span className="w-8 h-8 rounded-full bg-white border border-line p-0.5 flex items-center justify-center shadow-xs shrink-0">
+              <span className="w-10 h-10 rounded-full bg-white border border-line p-0.5 flex items-center justify-center shadow-xs shrink-0">
                 <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
               </span>
               <span className="leading-tight min-w-0">
@@ -403,8 +403,8 @@ export function AppShell({ children, currentView, onNavigate }) {
         >
           <div className="w-72 max-w-[85vw] h-full bg-surface border-r border-line p-4 flex flex-col overflow-y-auto">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-line">
-              <span className="flex items-center gap-2 font-bold text-sm">
-                <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-6 h-6 rounded-full bg-white p-0.5 object-contain border border-line" />
+              <span className="flex items-center gap-2.5 font-bold text-sm">
+                <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-8 h-8 rounded-full bg-white p-0.5 object-contain border border-line" />
                 <span>Menú SIGA</span>
               </span>
               <button

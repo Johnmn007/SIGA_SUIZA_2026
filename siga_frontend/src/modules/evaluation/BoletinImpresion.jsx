@@ -34,7 +34,7 @@ export function BoletinImpresion({
           <span className="bp-d-navy"></span>
           <span className="bp-d-teal"></span>
         </div>
-        <img src={logoSuiza} alt="Logo IESTP Suiza" style={{ width: '34px', height: '34px', objectFit: 'contain' }} />
+        <img src={logoSuiza} alt="Logo IESTP Suiza" style={{ width: '48px', height: '48px', objectFit: 'contain' }} />
         <p className="bp-inst">Instituto de Educación Superior Tecnológico Público "Suiza"</p>
         <div className="bp-deco bp-deco--mirror">
           <span className="bp-d-navy"></span>

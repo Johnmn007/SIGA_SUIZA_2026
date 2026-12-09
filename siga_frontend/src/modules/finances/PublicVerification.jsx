@@ -64,7 +64,7 @@ export default function PublicVerification() {
     <div className="min-h-screen bg-slate-100">
       <header className="bg-gradient-to-r from-[#071329] via-[#0A2552] to-[#00388F] text-white">
         <div className="max-w-3xl mx-auto px-4 py-4 flex items-center gap-3">
-          <div className="w-11 h-11 rounded-full bg-white p-0.5 border border-white/40 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-14 h-14 rounded-full bg-white p-1 border border-white/50 flex items-center justify-center shrink-0 shadow-sm">
             <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
           </div>
           <div>

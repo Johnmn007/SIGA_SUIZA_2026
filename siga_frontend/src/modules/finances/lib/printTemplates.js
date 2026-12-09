@@ -43,7 +43,7 @@ const BASE_CSS = `
     display: flex; align-items: center; gap: 10px;
   }
   .logo {
-    width: 42px; height: 42px; border-radius: 9999px;
+    width: 52px; height: 52px; border-radius: 9999px;
     background: #fff; border: 1px solid #cbd5e1; padding: 2px;
     display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;
   }

@@ -178,7 +178,7 @@ export function EnrollmentDashboard() {
 
         <div className="sma-header-body">
           <div className="flex items-start gap-3.5">
-            <span className="hidden sm:flex w-12 h-12 rounded-full bg-white p-1 border-2 border-white/50 shadow-md items-center justify-center shrink-0">
+            <span className="hidden sm:flex w-16 h-16 rounded-full bg-white p-1 border-2 border-white/60 shadow-md items-center justify-center shrink-0">
               <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
             </span>
             <div>

@@ -52,7 +52,7 @@ export function LoginForm() {
         <div className="relative lg:w-5/12 flex flex-col justify-between p-6 sm:p-8 lg:p-9 text-white bg-gradient-to-br from-[#001F58] via-[#003388] to-[#0284C7] kene-texture overflow-hidden">
           <div className="relative z-10">
             <div className="flex items-center gap-3 mb-5 lg:mb-6">
-              <div className="w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-white p-1 border-2 border-white/60 shadow-md flex items-center justify-center shrink-0">
+              <div className="w-16 h-16 lg:w-20 lg:h-20 rounded-full bg-white p-1 border-2 border-white/60 shadow-md flex items-center justify-center shrink-0">
                 <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
               </div>
               <div>
@@ -109,14 +109,21 @@ export function LoginForm() {
           </button>
 
           <div className="mb-6 max-w-md mx-auto">
-            <span className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-primary-soft text-primary text-[11px] font-bold mb-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              Acceso Institucional
-            </span>
-            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-              Iniciar Sesión
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            <div className="flex items-center gap-3.5 mb-3">
+              <div className="w-14 h-14 rounded-full bg-white p-1 border border-line shadow-sm flex items-center justify-center shrink-0">
+                <img src={logoSuiza} alt="Logo IESTP Suiza" className="w-full h-full object-contain" />
+              </div>
+              <div>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-soft text-primary text-[11px] font-bold mb-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                  Acceso Institucional
+                </span>
+                <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">
+                  Iniciar Sesión
+                </h2>
+              </div>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               Ingresa con tu correo institucional y contraseña.
             </p>
           </div>
