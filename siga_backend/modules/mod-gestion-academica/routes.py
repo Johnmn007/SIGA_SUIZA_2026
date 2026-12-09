@@ -289,13 +289,42 @@ async def _periodos_con_matricula(db) -> dict:
     return salida
 
 
-def _condicion_en_periodo(est, periodo_id: int, codigo_periodo: str, periodos_est: set) -> str:
+async def _incorporaciones_estado_map(db) -> dict:
+    """Devuelve {estudiante_id: estado_expediente} priorizando 'aprobado' si existe."""
+    from sqlalchemy import text
+    existe = (await db.execute(text("SELECT to_regclass('public.expedientes_incorporacion')"))).scalar()
+    if not existe:
+        return {}
+    filas = (await db.execute(text(
+        "SELECT estudiante_id, estado FROM expedientes_incorporacion ORDER BY id ASC"
+    ))).all()
+    salida = {}
+    for est_id, estado in filas:
+        # 'aprobado' siempre prevalece como habilitación definitiva
+        if salida.get(est_id) == "aprobado":
+            continue
+        salida[est_id] = estado
+    return salida
+
+
+def _condicion_en_periodo(
+    est,
+    periodo_id: int,
+    codigo_periodo: str,
+    periodos_est: set,
+    inc_estado: Optional[str] = None,
+) -> str:
     """'matriculado' | 'historico' | 'cachimbo' | 'no_habilitado' para el periodo indicado."""
     from domain import es_periodo_inicio_anio
     if periodo_id in periodos_est:
         return "matriculado"
     if any(p != periodo_id for p in periodos_est):
         return "historico"
+    if inc_estado == "aprobado" or getattr(est, "estado_academico", None) in {"historico", "reingresante"}:
+        return "historico"
+    # Expediente especial aún en fiscalización o rechazado: no habilitar hasta que aprueben los despachos
+    if inc_estado in {"en_revision_coordinacion", "en_revision_secretaria", "en_revision_direccion", "observado", "rechazado"}:
+        return "no_habilitado"
     anio = _anio_ingreso(est)
     if es_periodo_inicio_anio(codigo_periodo) and anio and anio == _anio_periodo(codigo_periodo):
         return "cachimbo"
@@ -319,13 +348,16 @@ async def obtener_estudiantes(programa_id: Optional[int] = None, periodo_id: Opt
         rows = result.scalars().all()
 
         condiciones = {}
+        inc_estados = await _incorporaciones_estado_map(db)
         if periodo_id is not None:
             codigo_periodo = (await db.execute(
                 text("SELECT codigo FROM periodos_academicos WHERE id = :p"), {"p": periodo_id}
             )).scalar() or ""
             por_est = await _periodos_con_matricula(db)
             for r in rows:
-                condiciones[r.id] = _condicion_en_periodo(r, periodo_id, codigo_periodo, por_est.get(r.id, set()))
+                condiciones[r.id] = _condicion_en_periodo(
+                    r, periodo_id, codigo_periodo, por_est.get(r.id, set()), inc_estados.get(r.id)
+                )
             rows = [r for r in rows if condiciones[r.id] != "no_habilitado"]
 
         return [
@@ -539,7 +571,7 @@ async def _construir_ciclos(db, estudiante_id, plan_id, periodo_id=None, program
     result_per = await db.execute(text("SELECT id, codigo FROM periodos_academicos"))
     periodos = {p["id"]: p["codigo"] for p in result_per.mappings().all()}
 
-    # Mejor registro por unidad: prioriza aprobado, luego nota mas alta, luego periodo mas reciente
+    # Mejor registro por unidad: prioriza acta regular SIGA, luego convalidaciones, luego incorporación histórica
     mejor = {}
     for e in evals:
         uid = e["unidad_didactica_id"]
@@ -559,7 +591,79 @@ async def _construir_ciclos(db, estudiante_id, plan_id, periodo_id=None, program
                 "nota_c3": e["nota_c3"],
                 "estado": e["estado"],
                 "periodo_codigo": periodos.get(e["periodo_id"]),
+                "origen_registro": "acta_regular",
+                "origen_etiqueta": "Cursado en SIGA",
+                "resolucion_origen": None,
+                "curso_origen": None,
                 "_clave": clave,
+            }
+
+    # Convalidaciones aprobadas (no sobrescriben una nota rendida directamente en SIGA)
+    existe_conv = (await db.execute(text("SELECT to_regclass('public.convalidaciones_detalle')"))).scalar()
+    if existe_conv:
+        conv_rows = (await db.execute(text("""
+            SELECT cd.unidad_destino_id, cd.curso_origen, cd.nota_reconocida,
+                   rc.numero_resolucion, rc.tipo_convalidacion, rc.institucion_origen
+            FROM convalidaciones_detalle cd
+            JOIN resoluciones_convalidacion rc ON rc.id = cd.resolucion_id
+            WHERE rc.estudiante_id = :eid AND rc.estado = 'aprobado'
+        """), {"eid": estudiante_id})).mappings().all()
+        for c in conv_rows:
+            uid = c["unidad_destino_id"]
+            if uid in mejor:
+                continue
+            nota_val = round(c["nota_reconocida"]) if c["nota_reconocida"] is not None else None
+            mejor[uid] = {
+                "nota": nota_val,
+                "nota_c1": None,
+                "nota_c2": None,
+                "nota_c3": None,
+                "estado": "aprobado",
+                "periodo_codigo": c["numero_resolucion"] or "Convalidado",
+                "origen_registro": "convalidacion",
+                "origen_etiqueta": f"Convalidado ({c['tipo_convalidacion']})",
+                "resolucion_origen": c["numero_resolucion"],
+                "curso_origen": c["curso_origen"],
+                "_clave": (1, nota_val or 0, 0),
+            }
+
+    # Expedientes de incorporación especial aprobados (incluye históricos, reingresos y cursos a cargo previos)
+    existe_inc = (await db.execute(text("SELECT to_regclass('public.expedientes_incorporacion')"))).scalar()
+    if existe_inc:
+        _LABELS_INC = {
+            "historico_regularizacion": "Histórico Regularizado",
+            "traslado_interno": "Traslado Interno",
+            "traslado_externo": "Traslado Externo",
+            "convalidacion": "Convalidación",
+            "reingreso": "Reingreso",
+        }
+        inc_rows = (await db.execute(text("""
+            SELECT d.unidad_didactica_id, d.curso_origen, d.nota, d.estado_curso, d.periodo_referencia,
+                   ei.tipo_incorporacion, ei.numero_resolucion, ei.institucion_origen
+            FROM expedientes_incorporacion_detalles d
+            JOIN expedientes_incorporacion ei ON ei.id = d.expediente_id
+            WHERE ei.estudiante_id = :eid AND ei.estado = 'aprobado'
+            ORDER BY ei.id ASC, d.id ASC
+        """), {"eid": estudiante_id})).mappings().all()
+        for d in inc_rows:
+            uid = d["unidad_didactica_id"]
+            if uid in mejor:
+                continue
+            est_curso = (d["estado_curso"] or "aprobado").lower()
+            estado_norm = "aprobado" if est_curso in {"aprobado", "convalidado"} else est_curso
+            nota_val = round(d["nota"]) if d["nota"] is not None else None
+            mejor[uid] = {
+                "nota": nota_val,
+                "nota_c1": None,
+                "nota_c2": None,
+                "nota_c3": None,
+                "estado": estado_norm,
+                "periodo_codigo": d["periodo_referencia"] or d["numero_resolucion"] or "Histórico",
+                "origen_registro": d["tipo_incorporacion"],
+                "origen_etiqueta": _LABELS_INC.get(d["tipo_incorporacion"], d["tipo_incorporacion"]),
+                "resolucion_origen": d["numero_resolucion"],
+                "curso_origen": d["curso_origen"],
+                "_clave": (1 if estado_norm == "aprobado" else 0, nota_val or 0, 0),
             }
 
     # Docente por unidad (carga_lectiva): prefiere el periodo de la evaluacion, si no el vigente
@@ -617,6 +721,10 @@ async def _construir_ciclos(db, estudiante_id, plan_id, periodo_id=None, program
                 "nota_c3": reg["nota_c3"] if reg else None,
                 "estado": reg["estado"] if reg else "no_cursado",
                 "periodo_codigo": reg["periodo_codigo"] if reg else None,
+                "origen_registro": reg.get("origen_registro") if reg else None,
+                "origen_etiqueta": reg.get("origen_etiqueta") if reg else None,
+                "resolucion_origen": reg.get("resolucion_origen") if reg else None,
+                "curso_origen": reg.get("curso_origen") if reg else None,
                 "docente": docente["docente"] if docente else None,
                 "turno": docente["turno"] if docente else None,
                 "seccion": docente["seccion"] if docente else None,
@@ -799,6 +907,37 @@ async def obtener_boletin(estudiante_id: int, periodo_id: Optional[int] = None, 
     plan_estudio_id = plan_row["plan_estudio_id"] if plan_row else None
     ciclos, ciclos_totales = await _construir_ciclos(db, estudiante_id, plan_estudio_id, periodo_id, estudiante.programa_id)
     ciclos_completados = sum(1 for c in ciclos if c.get("completado"))
+    if ciclos:
+        creditos_aprobados = sum(c.get("creditos_aprobados") or 0 for c in ciclos)
+
+    trazabilidad_inc = None
+    existe_inc = (await db.execute(text("SELECT to_regclass('public.expedientes_incorporacion')"))).scalar()
+    if existe_inc:
+        exp_row = (await db.execute(text("""
+            SELECT id, tipo_incorporacion, estado, numero_resolucion, institucion_origen,
+                   carrera_origen, ciclo_destino, registrado_por_nombre, registrado_por_rol,
+                   validado_coord_nombre, validado_coord_en,
+                   validado_sec_nombre, validado_sec_en,
+                   validado_dir_nombre, validado_dir_en, aprobado_en
+            FROM expedientes_incorporacion
+            WHERE estudiante_id = :eid
+            ORDER BY id DESC LIMIT 1
+        """), {"eid": estudiante_id})).mappings().first()
+        if exp_row:
+            trazabilidad_inc = {
+                "expediente_id": exp_row["id"],
+                "tipo_incorporacion": exp_row["tipo_incorporacion"],
+                "estado": exp_row["estado"],
+                "numero_resolucion": exp_row["numero_resolucion"],
+                "institucion_origen": exp_row["institucion_origen"],
+                "carrera_origen": exp_row["carrera_origen"],
+                "ciclo_destino": exp_row["ciclo_destino"],
+                "registrado_por": exp_row["registrado_por_nombre"],
+                "validado_coord": exp_row["validado_coord_nombre"],
+                "validado_sec": exp_row["validado_sec_nombre"],
+                "validado_dir": exp_row["validado_dir_nombre"],
+                "aprobado_en": exp_row["aprobado_en"].isoformat() if exp_row["aprobado_en"] else None,
+            }
 
     return {
         "estudiante": {
@@ -813,6 +952,7 @@ async def obtener_boletin(estudiante_id: int, periodo_id: Optional[int] = None, 
             "periodo_codigo": periodo_codigo,
             "fecha_emision": datetime.utcnow().strftime("%d/%m/%Y"),
         },
+        "trazabilidad_incorporacion": trazabilidad_inc,
         "matricula_estado": {
             "pago_matricula": estudiante.pago_matricula,
             "tipo_ingreso": matricula.tipo_ingreso if matricula else None,
@@ -880,6 +1020,9 @@ _REGISTROS_ESTUDIANTE = [
     ("pagos de Caja", "tesoreria_pagos", "estudiante_id = :e"),
     ("cursos matriculados", "matricula_detalles", f"matricula_id IN ({_SUB_MATRICULAS})"),
     ("matrículas", "matriculas", "estudiante_id = :e"),
+    ("detalles de incorporación", "expedientes_incorporacion_detalles",
+     "expediente_id IN (SELECT id FROM expedientes_incorporacion WHERE estudiante_id = :e)"),
+    ("expedientes de incorporación", "expedientes_incorporacion", "estudiante_id = :e"),
     ("cursos convalidados", "convalidaciones_detalle",
      "resolucion_id IN (SELECT id FROM resoluciones_convalidacion WHERE estudiante_id = :e)"),
     ("resoluciones de convalidación", "resoluciones_convalidacion", "estudiante_id = :e"),
@@ -966,14 +1109,23 @@ async def realizar_matricula(request: Request, data: MatriculaCreate, db: AsyncS
         text("SELECT codigo FROM periodos_academicos WHERE id = :p"), {"p": data.periodo_id}
     )).scalar() or ""
     periodos_est = (await _periodos_con_matricula(db)).get(est_val.id, set())
-    if _condicion_en_periodo(est_val, data.periodo_id, codigo_per, periodos_est) == "no_habilitado":
+    inc_estado = (await _incorporaciones_estado_map(db)).get(est_val.id)
+    if _condicion_en_periodo(est_val, data.periodo_id, codigo_per, periodos_est, inc_estado) == "no_habilitado":
+        if inc_estado in {"en_revision_coordinacion", "en_revision_secretaria", "en_revision_direccion", "observado", "rechazado"}:
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"{est_val.apellidos}, {est_val.nombres} tiene un expediente de incorporación especial "
+                    f"en estado '{inc_estado}'. Debe aprobarse por los despachos correspondientes antes de matricular."
+                ),
+            )
         anio = _anio_ingreso(est_val)
         raise HTTPException(
             status_code=400,
             detail=(f"{est_val.apellidos}, {est_val.nombres} es ingresante (cachimbo){f' de {anio}' if anio else ''} "
                     f"y nunca se matriculó. En {codigo_per} solo pueden matricularse alumnos que ya estudiaron "
                     f"(históricos); los cachimbos se matriculan únicamente en el periodo de inicio de su año de ingreso"
-                    f"{f' ({anio}-I)' if anio else ''}.")
+                    f"{f' ({anio}-I)' if anio else ''}."),
         )
 
     # Validar créditos

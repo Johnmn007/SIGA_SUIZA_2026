@@ -45,6 +45,8 @@ from models import (
     BeneficioEstudiante,
     ConvalidacionDetalle,
     Estudiante,
+    ExpedienteIncorporacion,
+    ExpedienteIncorporacionDetalle,
     HistorialAcademico,
     Matricula,
     MatriculaDetalle,
@@ -689,6 +691,28 @@ async def tipos_alumnos(
     for est_id, unidad_id, estado in filas.all():
         historial_por_est.setdefault(est_id, {})[unidad_id] = estado or EstadoCurso.CURSANDO.value
 
+    # Expedientes de incorporación aprobados (históricos/traslados/convalidaciones/reingresos)
+    inc_por_est: set = set()
+    try:
+        filas_inc = await db.execute(
+            select(
+                ExpedienteIncorporacion.estudiante_id,
+                ExpedienteIncorporacionDetalle.unidad_didactica_id,
+                ExpedienteIncorporacionDetalle.estado_curso,
+            )
+            .outerjoin(
+                ExpedienteIncorporacionDetalle,
+                ExpedienteIncorporacionDetalle.expediente_id == ExpedienteIncorporacion.id,
+            )
+            .where(ExpedienteIncorporacion.estado == "aprobado")
+        )
+        for est_id, unidad_id, estado_curso in filas_inc.all():
+            inc_por_est.add(est_id)
+            if unidad_id is not None and unidad_id not in historial_por_est.get(est_id, {}):
+                historial_por_est.setdefault(est_id, {})[unidad_id] = estado_curso or EstadoCurso.APROBADO.value
+    except Exception:
+        pass
+
     filtro = (tipo or "").strip().lower()
     resumen = {"Ingresante": 0, "Invicto": 0, "Jalado": 0, "Historico": 0}
     salida = []
@@ -699,7 +723,11 @@ async def tipos_alumnos(
             hist[uid] = EstadoCurso.CONVALIDADO.value
         plan_origen = getattr(e, "plan_estudios_id", None)
         plan_carrera = plan_por_programa.get(e.programa_id) if e.programa_id else None
-        es_historico = bool(plan_origen and plan_carrera and plan_origen != plan_carrera)
+        es_historico = bool(
+            (plan_origen and plan_carrera and plan_origen != plan_carrera)
+            or (e.id in inc_por_est)
+            or (getattr(e, "estado_academico", None) in {"historico", "reingresante"})
+        )
         clasificacion = clasificar_tipo_alumno(hist, conv, es_historico)
         resumen[clasificacion] = resumen.get(clasificacion, 0) + 1
         if filtro and filtro != clasificacion.lower():

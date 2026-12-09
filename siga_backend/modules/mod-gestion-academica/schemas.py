@@ -199,3 +199,115 @@ class ResolucionConvalidacionResponse(BaseModel):
     detalles: List[ConvalidacionDetalleResponse] = []
     model_config = ConfigDict(from_attributes=True)
 
+
+# ---------------------------------------------------------------------------
+# Expedientes de Incorporación Especial y Trazabilidad
+# ---------------------------------------------------------------------------
+
+class IncorporacionDetalleInput(BaseModel):
+    unidad_didactica_id: int
+    ciclo: Optional[int] = None
+    curso_origen: Optional[str] = None
+    nota: Optional[float] = None
+    creditos: int = 0
+    estado_curso: str = "aprobado"  # aprobado | convalidado | desaprobado
+    periodo_referencia: Optional[str] = None
+
+
+class IncorporacionDetalleResponse(IncorporacionDetalleInput):
+    id: int
+    expediente_id: int
+    model_config = ConfigDict(from_attributes=True)
+
+
+class IncorporacionEstudiantePayload(BaseModel):
+    estudiante_id: Optional[int] = None
+    vincular_existente: bool = False
+    codigo_estudiante: str
+    dni: str
+    nombres: str
+    apellidos: str
+    fecha_nacimiento: Optional[date] = None
+    programa_id: int
+    email_institucional: Optional[EmailStr] = None
+    email_personal: Optional[EmailStr] = None
+    celular: Optional[str] = None
+    direccion_domicilio: Optional[str] = None
+    foto_url: Optional[str] = None
+    pago_matricula: bool = False
+    documentos_completos: bool = True
+
+
+class IncorporacionEspecialCreate(BaseModel):
+    tipo_incorporacion: str
+    plan_origen_id: Optional[int] = None
+    ciclo_destino: int = 1
+    periodo_objetivo_id: Optional[int] = None
+    estado_origen_alumno: Optional[str] = "historico"
+    numero_resolucion: Optional[str] = None
+    fecha_emision: Optional[date] = None
+    institucion_origen: Optional[str] = None
+    carrera_origen: Optional[str] = None
+    observaciones: Optional[str] = None
+    requiere_direccion: Optional[bool] = None
+    estudiante: IncorporacionEstudiantePayload
+    detalles: List[IncorporacionDetalleInput] = []
+
+
+class IncorporacionEspecialUpdate(BaseModel):
+    plan_origen_id: Optional[int] = None
+    ciclo_destino: Optional[int] = None
+    periodo_objetivo_id: Optional[int] = None
+    numero_resolucion: Optional[str] = None
+    fecha_emision: Optional[date] = None
+    institucion_origen: Optional[str] = None
+    carrera_origen: Optional[str] = None
+    observaciones: Optional[str] = None
+    detalles: Optional[List[IncorporacionDetalleInput]] = None
+
+
+class RevisionIncorporacionRequest(BaseModel):
+    accion: str  # aprobar | observar | rechazar
+    comentario: Optional[str] = None
+
+
+class ExpedienteIncorporacionResponse(BaseModel):
+    id: int
+    estudiante_id: int
+    tipo_incorporacion: str
+    programa_id: int
+    plan_origen_id: Optional[int] = None
+    ciclo_destino: int
+    periodo_objetivo_id: Optional[int] = None
+    codigo_historico: Optional[str] = None
+    estado_origen_alumno: Optional[str] = None
+    numero_resolucion: Optional[str] = None
+    fecha_emision: Optional[date] = None
+    institucion_origen: Optional[str] = None
+    carrera_origen: Optional[str] = None
+    observaciones: Optional[str] = None
+    estado: str
+    requiere_direccion: bool
+    observacion_revision: Optional[str] = None
+    resolucion_convalidacion_id: Optional[int] = None
+    registrado_por_id: Optional[int] = None
+    registrado_por_nombre: Optional[str] = None
+    registrado_por_rol: Optional[str] = None
+    validado_coord_por_id: Optional[int] = None
+    validado_coord_nombre: Optional[str] = None
+    validado_coord_en: Optional[datetime] = None
+    validado_coord_comentario: Optional[str] = None
+    validado_sec_por_id: Optional[int] = None
+    validado_sec_nombre: Optional[str] = None
+    validado_sec_en: Optional[datetime] = None
+    validado_sec_comentario: Optional[str] = None
+    validado_dir_por_id: Optional[int] = None
+    validado_dir_nombre: Optional[str] = None
+    validado_dir_en: Optional[datetime] = None
+    validado_dir_comentario: Optional[str] = None
+    aprobado_en: Optional[datetime] = None
+    trazabilidad: List[dict] = []
+    detalles: List[IncorporacionDetalleResponse] = []
+    model_config = ConfigDict(from_attributes=True)
+
+

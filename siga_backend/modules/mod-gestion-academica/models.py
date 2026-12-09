@@ -174,3 +174,80 @@ class ConfiguracionCaja(BaseModel):
 
     clave = Column(String(50), unique=True, index=True, nullable=False)
     valor = Column(JSON, default=dict)
+
+
+class ExpedienteIncorporacion(BaseModel):
+    """Expediente auditable de incorporación especial (históricos, traslados, convalidaciones, reingresos).
+
+    Centraliza la trazabilidad y fiscalización multi-despacho sin duplicar la ficha de identidad
+    del estudiante ni crear notas paralelas en actas regulares.
+    """
+    __tablename__ = "expedientes_incorporacion"
+
+    estudiante_id = Column(Integer, ForeignKey("estudiantes.id"), index=True, nullable=False)
+    tipo_incorporacion = Column(String(50), index=True, nullable=False)
+    programa_id = Column(Integer, index=True, nullable=False)
+    plan_origen_id = Column(Integer, index=True)
+    ciclo_destino = Column(Integer, default=1)
+    periodo_objetivo_id = Column(Integer, index=True)
+    codigo_historico = Column(String(30))
+    estado_origen_alumno = Column(String(30), default="historico")
+
+    # Respaldo documental / procedencia
+    numero_resolucion = Column(String(100))
+    fecha_emision = Column(Date)
+    institucion_origen = Column(String(255))
+    carrera_origen = Column(String(255))
+    observaciones = Column(Text)
+
+    # Máquina de estados multi-despacho:
+    # en_revision_coordinacion -> en_revision_secretaria -> (opcional en_revision_direccion) -> aprobado | observado | rechazado
+    estado = Column(String(40), default="en_revision_coordinacion", index=True, nullable=False)
+    requiere_direccion = Column(Boolean, default=False)
+    observacion_revision = Column(Text)
+    resolucion_convalidacion_id = Column(Integer, ForeignKey("resoluciones_convalidacion.id"), index=True)
+
+    # Registro inicial y firmas de fiscalización
+    registrado_por_id = Column(Integer)
+    registrado_por_nombre = Column(String(150))
+    registrado_por_rol = Column(String(60))
+
+    validado_coord_por_id = Column(Integer)
+    validado_coord_nombre = Column(String(150))
+    validado_coord_en = Column(TIMESTAMP)
+    validado_coord_comentario = Column(Text)
+
+    validado_sec_por_id = Column(Integer)
+    validado_sec_nombre = Column(String(150))
+    validado_sec_en = Column(TIMESTAMP)
+    validado_sec_comentario = Column(Text)
+
+    validado_dir_por_id = Column(Integer)
+    validado_dir_nombre = Column(String(150))
+    validado_dir_en = Column(TIMESTAMP)
+    validado_dir_comentario = Column(Text)
+
+    aprobado_en = Column(TIMESTAMP)
+    trazabilidad = Column(JSON, default=list)
+
+    detalles = relationship(
+        "ExpedienteIncorporacionDetalle",
+        back_populates="expediente",
+        cascade="all, delete-orphan",
+    )
+
+
+class ExpedienteIncorporacionDetalle(BaseModel):
+    """Unidades didácticas previas (aprobadas, convalidadas o para arrastre) asociadas a un expediente."""
+    __tablename__ = "expedientes_incorporacion_detalles"
+
+    expediente_id = Column(Integer, ForeignKey("expedientes_incorporacion.id"), index=True, nullable=False)
+    unidad_didactica_id = Column(Integer, index=True, nullable=False)
+    ciclo = Column(Integer)
+    curso_origen = Column(String(255))
+    nota = Column(Float)
+    creditos = Column(Integer, nullable=False, default=0)
+    estado_curso = Column(String(30), nullable=False, default="aprobado")
+    periodo_referencia = Column(String(30))
+
+    expediente = relationship("ExpedienteIncorporacion", back_populates="detalles")

@@ -24,6 +24,8 @@ from enrollment_engine import Contexto, Unidad
 from models import (
     ConvalidacionDetalle,
     Estudiante,
+    ExpedienteIncorporacion,
+    ExpedienteIncorporacionDetalle,
     Matricula,
     MatriculaDetalle,
     ResolucionConvalidacion,
@@ -33,7 +35,7 @@ logger = logging.getLogger(__name__)
 
 
 async def cargar_historial(db: AsyncSession, estudiante_id: int) -> Tuple[Dict[int, str], Dict[int, int], Set[int]]:
-    """Recupera el historial académico del estudiante desde sus matrículas.
+    """Recupera el historial académico del estudiante desde sus matrículas, convalidaciones y expedientes aprobados.
 
     Devuelve ``(historial, intentos, convalidados)``:
 
@@ -44,6 +46,32 @@ async def cargar_historial(db: AsyncSession, estudiante_id: int) -> Tuple[Dict[i
     historial: Dict[int, str] = {}
     intentos: Dict[int, int] = {}
 
+    # 1. Antecedentes consolidados por expediente de incorporación especial (aprobado por despachos)
+    try:
+        res_inc = await db.execute(
+            select(
+                ExpedienteIncorporacionDetalle.unidad_didactica_id,
+                ExpedienteIncorporacionDetalle.estado_curso,
+            )
+            .join(
+                ExpedienteIncorporacion,
+                ExpedienteIncorporacion.id == ExpedienteIncorporacionDetalle.expediente_id,
+            )
+            .where(ExpedienteIncorporacion.estudiante_id == estudiante_id)
+            .where(ExpedienteIncorporacion.estado == "aprobado")
+            .order_by(ExpedienteIncorporacion.created_at.asc(), ExpedienteIncorporacionDetalle.id.asc())
+        )
+        for unidad_id, estado_curso in res_inc.all():
+            if unidad_id is None:
+                continue
+            est_val = (estado_curso or EstadoCurso.APROBADO.value).strip().lower()
+            historial[unidad_id] = est_val
+            if est_val == EstadoCurso.DESAPROBADO.value:
+                intentos[unidad_id] = max(intentos.get(unidad_id, 0), 1)
+    except Exception:
+        pass
+
+    # 2. Matrículas y actas regulares cursadas dentro del SIGA (tienen prioridad cronológica sobre el arranque)
     result = await db.execute(
         select(Matricula, MatriculaDetalle.estado_curso, MatriculaDetalle.unidad_didactica_id)
         .join(MatriculaDetalle, MatriculaDetalle.matricula_id == Matricula.id)
