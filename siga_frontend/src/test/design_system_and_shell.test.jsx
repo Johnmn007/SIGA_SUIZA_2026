@@ -10,7 +10,6 @@ import {
   getDefaultRouteForUser,
   getVisibleNavItems,
 } from '../app/navigation/navConfig';
-import { EnrollmentFlowDiagram } from '../modules/enrollment/EnrollmentFlowDiagram';
 import { StudentPortal } from '../features/student-portal/StudentPortal';
 import { AppRoutes } from '../App';
 import { ModuleHero } from '../shared/ui';
@@ -95,31 +94,16 @@ describe('Design System 2.0, Navegación y Flujo Interactivo', () => {
     expect(secPaths).toContain('/tramites');
   });
 
-  it('EnrollmentFlowDiagram muestra conteos en vivo y navega al hacer clic en estaciones', () => {
-    const onNavigateTab = vi.fn();
-    const students = [
-      { id: 1, condicion_periodo: 'cachimbo' },
-      { id: 2, condicion_periodo: 'cachimbo' },
-      { id: 3, condicion_periodo: 'historico' },
-      { id: 4, condicion_periodo: 'matriculado' },
-    ];
-
-    render(
-      <EnrollmentFlowDiagram
-        onNavigateTab={onNavigateTab}
-        students={students}
-        periodoActual={{ codigo: '2026-I' }}
-      />
+  it('EnrollmentDashboard ya no incluye el submenú Diagrama de flujo ni su componente', () => {
+    const dashSrc = fs.readFileSync(
+      path.resolve(__dirname, '../modules/enrollment/EnrollmentDashboard.jsx'),
+      'utf8'
     );
-
-    expect(screen.getByText('Habilitados (2026-I)')).toBeInTheDocument();
-    expect(screen.getByText('Ingresantes (Cachimbos)')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /Abrir Admisión Ciclo I/i }));
-    expect(onNavigateTab).toHaveBeenCalledWith('admision');
-
-    fireEvent.click(screen.getByRole('button', { name: /Probar reglas de restricciones/i }));
-    expect(onNavigateTab).toHaveBeenCalledWith('restricciones');
+    expect(dashSrc).not.toContain('Diagrama de flujo');
+    expect(dashSrc).not.toContain('EnrollmentFlowDiagram');
+    expect(
+      fs.existsSync(path.resolve(__dirname, '../modules/enrollment/EnrollmentFlowDiagram.jsx'))
+    ).toBe(false);
   });
 
   it('StudentPortal renderiza portal estudiantil móvil y abre el SideDrawer QR', async () => {

@@ -1,14 +1,13 @@
 import { useState, useEffect, useMemo } from 'react';
 import {
   UserPlus, UserCog, QrCode, Scale, HeartHandshake,
-  ShieldAlert, Trophy, Users, FolderOpen, PlusCircle, GraduationCap,
+  ShieldAlert, Trophy, Users, PlusCircle, GraduationCap,
 } from 'lucide-react';
 import { API_BASE } from '../../core/api/client';
 import { usePrograms } from '../../core/api/usePrograms';
 import { useAuth } from '../../core/auth/useAuth';
 import { filtrarEstudiantes } from '../../core/studentSearch';
 import { EnrollmentProcess } from './EnrollmentProcess';
-import { EnrollmentFlowDiagram } from './EnrollmentFlowDiagram';
 import { AdmissionPanel } from './AdmissionPanel';
 import { TiposAlumnosPanel } from './TiposAlumnosPanel';
 import { BoletaQRPanel } from './BoletaQRPanel';
@@ -32,7 +31,7 @@ export function EnrollmentDashboard() {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [view, setView] = useState('list'); // 'list', 'process' or 'diagram'
+  const [view, setView] = useState('list'); // 'list' or 'process'
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPrograma, setCurrentPrograma] = useState('ALL');
@@ -142,7 +141,6 @@ export function EnrollmentDashboard() {
     { id: 'restricciones', label: 'Restricciones', Icon: ShieldAlert },
     { id: 'resultado', label: 'Resultado final', Icon: Trophy },
     { id: 'list', label: 'Estudiantes', Icon: Users },
-    { id: 'diagram', label: 'Diagrama de flujo', Icon: FolderOpen },
   ];
 
   return (
@@ -222,7 +220,7 @@ export function EnrollmentDashboard() {
         </div>
       </header>
 
-      {/* Nueve pestañas */}
+      {/* Ocho pestañas */}
       <nav className="sma-tabs" role="tablist" aria-label="Secciones de gestión de matrícula">
         {tabs.map((tab) => (
           <button
@@ -240,13 +238,7 @@ export function EnrollmentDashboard() {
       </nav>
 
       <div className="sma-content">
-      {view === 'diagram' ? (
-        <EnrollmentFlowDiagram
-          onNavigateTab={(tabId) => setView(tabId)}
-          students={students}
-          periodoActual={periodoActual}
-        />
-      ) : view === 'admision' ? (
+      {view === 'admision' ? (
         <AdmissionPanel />
       ) : view === 'tipos' ? (
         <TiposAlumnosPanel />
