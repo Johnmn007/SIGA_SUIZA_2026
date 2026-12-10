@@ -1450,16 +1450,24 @@ export function StudentMaster() {
         </div>
 
         {/* Tabla con scroll independiente y cabecera fija */}
-        <div className="overflow-x-auto overflow-y-auto custom-scrollbar max-h-[65vh] lg:max-h-none lg:flex-1 lg:min-h-0">
-          <table className="w-full text-left border-collapse">
+        <div className="overflow-x-hidden overflow-y-auto custom-scrollbar max-h-[65vh] lg:max-h-none lg:flex-1 lg:min-h-0">
+          <table className="w-full table-fixed text-left border-collapse">
+            <colgroup>
+              <col className="w-[24%]" />
+              <col className="w-[17%]" />
+              <col className="w-[9%]" />
+              <col className="w-[10%]" />
+              <col className="w-[14%]" />
+              <col className="w-[26%]" />
+            </colgroup>
             <thead className="sticky top-0 z-20 bg-slate-100/95 backdrop-blur-md border-b-2 border-slate-200 shadow-xs">
               <tr className="text-[11px] font-black uppercase tracking-wider text-slate-600">
-                <th className="py-3.5 px-5">Estudiante / Identidad</th>
-                <th className="py-3.5 px-4">Carrera / Programa</th>
-                <th className="py-3.5 px-4">DNI / Contacto</th>
-                <th className="py-3.5 px-4 text-center">Estado Académico</th>
-                <th className="py-3.5 px-4 text-center">Expediente / Pago</th>
-                <th className="py-3.5 px-5 text-right">Acciones</th>
+                <th className="py-3.5 px-3 truncate">Estudiante / Identidad</th>
+                <th className="py-3.5 px-3 truncate">Carrera / Programa</th>
+                <th className="py-3.5 px-3 truncate">DNI / Contacto</th>
+                <th className="py-3.5 px-3 text-center truncate">Estado Académico</th>
+                <th className="py-3.5 px-3 text-center truncate">Expediente / Pago</th>
+                <th className="py-3.5 px-3 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
@@ -1499,8 +1507,8 @@ export function StudentMaster() {
                       className="hover:bg-primary/[0.04] transition-colors group cursor-pointer border-b border-slate-100 last:border-none"
                     >
                       {/* Columna Estudiante */}
-                      <td className="py-3.5 px-5">
-                        <div className="flex items-center gap-3.5 min-w-[240px]">
+                      <td className="py-3.5 px-3">
+                        <div className="flex items-center gap-3 min-w-0">
                           <ProtectedImage
                             src={s.foto_url}
                             alt={`${s.nombres} ${s.apellidos}`}
@@ -1516,11 +1524,11 @@ export function StudentMaster() {
                             <p className="font-extrabold text-slate-950 text-sm leading-snug group-hover:text-primary transition-colors truncate">
                               {s.nombres} {s.apellidos}
                             </p>
-                            <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                              <span className="font-mono text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200 leading-none">
+                            <div className="flex items-center gap-1.5 mt-1 min-w-0">
+                              <span className="font-mono text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200 leading-none shrink-0">
                                 {s.codigo_estudiante || 'Sin código'}
                               </span>
-                              <span className="text-xs font-semibold text-slate-500 truncate max-w-[170px]" title={s.email_personal || s.email_institucional || 'Sin correo'}>
+                              <span className="text-xs font-semibold text-slate-500 truncate min-w-0 flex-1" title={s.email_personal || s.email_institucional || 'Sin correo'}>
                                 {s.email_personal || s.email_institucional || 'Sin correo'}
                               </span>
                             </div>
@@ -1529,9 +1537,9 @@ export function StudentMaster() {
                       </td>
 
                       {/* Columna Carrera */}
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-3">
                         <span
-                          className="inline-flex items-center gap-1.5 max-w-[240px] truncate rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-1 text-xs font-extrabold text-primary-dark shadow-xs"
+                          className="inline-flex items-center gap-1.5 max-w-full truncate rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-1 text-xs font-extrabold text-primary-dark shadow-xs"
                           title={s.programa_id ? getProgramaLabel(s.programa_id) : 'Sin carrera'}
                         >
                           <GraduationCap size={13} className="shrink-0 text-primary" />
@@ -1542,58 +1550,58 @@ export function StudentMaster() {
                       </td>
 
                       {/* Columna DNI y Contacto */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <span className="font-mono text-xs font-extrabold text-slate-900 bg-slate-100/90 px-2.5 py-1 rounded-md border border-slate-200 shadow-xs inline-block">
+                      <td className="py-3.5 px-3">
+                        <span className="font-mono text-xs font-extrabold text-slate-900 bg-slate-100/90 px-2 py-1 rounded-md border border-slate-200 shadow-xs inline-block truncate max-w-full">
                           DNI {s.dni}
                         </span>
                         {s.celular && (
-                          <span className="block text-[11px] font-bold text-slate-500 mt-1 pl-0.5">
+                          <span className="block text-[11px] font-bold text-slate-500 mt-1 pl-0.5 truncate">
                             {s.celular}
                           </span>
                         )}
                       </td>
 
                       {/* Columna Estado Académico */}
-                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wide border shadow-xs ${
+                      <td className="py-3.5 px-3 text-center">
+                        <span className={`inline-flex items-center gap-1.5 max-w-full px-2 py-1 rounded-full text-[11px] font-black uppercase tracking-wide border shadow-xs ${
                           isPostulante
                             ? 'bg-amber-50 text-amber-900 border-amber-300'
                             : isMatriculado
                             ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
                             : 'bg-slate-100 text-slate-900 border-slate-300'
                         }`}>
-                          <span className={`w-2 h-2 rounded-full ${
+                          <span className={`w-2 h-2 rounded-full shrink-0 ${
                             isPostulante ? 'bg-amber-500 animate-pulse' : isMatriculado ? 'bg-emerald-500' : 'bg-slate-500'
                           }`} />
-                          {s.estado_academico || 'postulante'}
+                          <span className="truncate">{s.estado_academico || 'postulante'}</span>
                         </span>
                       </td>
 
                       {/* Columna Expediente / Trámites */}
-                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                        <div className="inline-flex flex-col items-center gap-1">
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider border shadow-xs ${
+                      <td className="py-3.5 px-3 text-center">
+                        <div className="inline-flex flex-col items-center gap-1 max-w-full">
+                          <span className={`inline-flex items-center gap-1 max-w-full px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider border shadow-xs ${
                             s.pago_matricula
                               ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
                               : 'bg-slate-100 text-slate-700 border-slate-200'
                           }`}>
-                            <CreditCard size={11} className={s.pago_matricula ? 'text-emerald-700' : 'text-slate-400'} />
-                            {s.pago_matricula ? 'Pago OK' : 'Pendiente'}
+                            <CreditCard size={11} className={`shrink-0 ${s.pago_matricula ? 'text-emerald-700' : 'text-slate-400'}`} />
+                            <span className="truncate">{s.pago_matricula ? 'Pago OK' : 'Pendiente'}</span>
                           </span>
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider border shadow-xs ${
+                          <span className={`inline-flex items-center gap-1 max-w-full px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider border shadow-xs ${
                             s.documentos_completos
                               ? 'bg-blue-50 text-blue-900 border-blue-200'
                               : 'bg-rose-50 text-rose-900 border-rose-200'
                           }`}>
-                            <FileCheck2 size={11} className={s.documentos_completos ? 'text-blue-700' : 'text-rose-600'} />
-                            {s.documentos_completos ? 'Exp. Completo' : 'Exp. Incompleto'}
+                            <FileCheck2 size={11} className={`shrink-0 ${s.documentos_completos ? 'text-blue-700' : 'text-rose-600'}`} />
+                            <span className="truncate">{s.documentos_completos ? 'Exp. Completo' : 'Exp. Incompleto'}</span>
                           </span>
                         </div>
                       </td>
 
                       {/* Columna Acciones */}
-                      <td className="py-3.5 px-5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-end gap-2">
+                      <td className="py-3.5 px-3 text-right" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex flex-nowrap items-center justify-end gap-1.5">
                           <button
                             type="button"
                             onClick={async () => {
@@ -1609,7 +1617,7 @@ export function StudentMaster() {
                                 setLoadingTraza(false);
                               }
                             }}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-all shadow-xs cursor-pointer"
+                            className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-1.5 rounded-xl text-[11px] font-extrabold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-all shadow-xs cursor-pointer shrink-0"
                             title="Ver Trazabilidad Académica e Incorporaciones"
                           >
                             <History size={13} />
@@ -1618,7 +1626,7 @@ export function StudentMaster() {
                           <button
                             type="button"
                             onClick={() => setSelectedStudent(s)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold text-primary bg-primary/10 hover:bg-primary hover:text-white transition-all shadow-xs"
+                            className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-1.5 rounded-xl text-[11px] font-extrabold text-primary bg-primary/10 hover:bg-primary hover:text-white transition-all shadow-xs shrink-0"
                             title="Ver Ficha Institucional y Expediente"
                           >
                             <Eye size={14} />
@@ -1627,7 +1635,7 @@ export function StudentMaster() {
                           <button
                             type="button"
                             onClick={() => setEditingStudent(s)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-900 bg-amber-100/80 hover:bg-amber-200/90 border border-amber-300 transition-all shadow-xs"
+                            className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-1.5 rounded-xl text-[11px] font-extrabold text-amber-900 bg-amber-100/80 hover:bg-amber-200/90 border border-amber-300 transition-all shadow-xs shrink-0"
                             title="Corregir Datos del Estudiante"
                           >
                             <Pencil size={13} />
