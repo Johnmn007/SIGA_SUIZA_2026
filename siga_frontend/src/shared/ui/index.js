@@ -1,3 +1,4 @@
+export { SplashScreen } from './SplashScreen';
 export { StatusPill } from './StatusPill';
 export { KpiCard } from './KpiCard';
 export { SkeletonLoader } from './SkeletonLoader';

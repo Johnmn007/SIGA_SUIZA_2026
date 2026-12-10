@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useState, useCallback } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './core/auth/AuthProvider';
@@ -15,7 +15,7 @@ import {
   getDefaultRouteForUser,
   getLegacyRoutePath,
 } from './app/navigation/navConfig';
-import { SkeletonLoader } from './shared/ui';
+import { SkeletonLoader, SplashScreen } from './shared/ui';
 import logoSuiza from './assets/logo_suiza_n.png';
 
 const HomeDashboard = lazy(() =>
@@ -130,20 +130,26 @@ export function AppRoutes() {
 }
 
 function App() {
+  const [booting, setBooting] = useState(true);
+  const finishSplash = useCallback(() => setBooting(false), []);
+
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <AuthProvider>
-          <ToastProvider>
-            <ConfirmProvider>
-              <BrowserRouter>
-                <AppRoutes />
-              </BrowserRouter>
-            </ConfirmProvider>
-          </ToastProvider>
-        </AuthProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
+    <>
+      {booting && <SplashScreen onFinish={finishSplash} duration={2000} />}
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <AuthProvider>
+            <ToastProvider>
+              <ConfirmProvider>
+                <BrowserRouter>
+                  <AppRoutes />
+                </BrowserRouter>
+              </ConfirmProvider>
+            </ToastProvider>
+          </AuthProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </>
   );
 }
 
